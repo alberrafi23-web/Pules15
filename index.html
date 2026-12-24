@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>نبضة 15 • Pulse 15</title>
+<style>
+:root {
+  --bg: #0b0b12;
+  --card: #151624;
+  --card-2: #1c1e31;
+  --text: #f4f5fb;
+  --muted: #9aa0b8;
+  --accent: #7c5cff;
+  --accent-2: #18d2b5;
+  --border: rgba(255, 255, 255, 0.09);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  background: radial-gradient(circle at top, #1b1736 0%, var(--bg) 55%);
+  color: var(--text);
+  min-height: 100dvh;
+  padding-bottom: 84px;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(12px);
+  background: rgba(11, 11, 18, 0.85);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand { font-weight: 700; font-size: 1.05rem; display: flex; gap: 8px; align-items: center; }
+.pill {
+  background: rgba(124, 92, 255, 0.18);
+  color: #c8bcff;
+  border: 1px solid rgba(124, 92, 255, 0.4);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+main { max-width: 520px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.82rem; }
+h2 { margin: 0; font-size: 1.08rem; line-height: 1.45; }
+p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+.progress-wrap { height: 6px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.25s linear;
+}
+.tags { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  transition: transform 0.08s ease, border-color 0.2s ease, background 0.2s ease;
+}
+button:active { transform: scale(0.98); }
+button.active {
+  border-color: var(--accent-2);
+  background: rgba(24, 210, 181, 0.16);
+  color: #b7fff3;
+}
+.cta {
+  width: 100%;
+  padding: 14px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), #5640d6);
+  border: none;
+  border-radius: 16px;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 30;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+input {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  background: rgba(11, 11, 18, 0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 8px 12px;
+  gap: 8px;
+}
+nav button { background: transparent; border: none; padding: 8px; font-size: 0.85rem; }
+nav button.active { color: #c8bcff; background: rgba(124, 92, 255, 0.16); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">⚡ نبضة 15 • Pulse 15</div>
+  <button class="pill" id="timerBtn" type="button">تشغيل 15ث</button>
+</header>
+
+<main id="feed"></main>
+
+<div class="modal-backdrop" id="callModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>مكالمة سريعة (3 دقائق)</h2>
+    <p>اترك اسمك أو وسيلة تواصل سريعة لحجز مقعد في الدفعة التجريبية.</p>
+    <input id="contactInput" type="text" placeholder="مثال: @razinabadr أو بريدك" />
+    <button class="cta" id="confirmCallBtn" type="button">تأكيد طلب المكالمة</button>
+    <button id="closeModalBtn" type="button">إغلاق</button>
+  </div>
+</div>
+
+<nav>
+  <button class="active" data-tab="pulse" type="button">النبضات</button>
+  <button data-tab="saved" type="button">المحفوظات</button>
+  <button id="openCallNav" type="button">مكالمة 3د</button>
+</nav>
+
+<script>
+const pulses = [
+  { id: "p1", tag: "تجربة سريعة", title: "هل يستحق هذا المنتج/الخيار التجربة الآن؟", desc: "خلاصة 15 ثانية قبل الشراء أو الالتزام." },
+  { id: "p2", tag: "مقارنة فورية", title: "البديل الأرخص أم النسخة الكاملة؟", desc: "قارن الأثر الفعلي مقابل السعر في ثوانٍ." },
+  { id: "p3", tag: "قرار اليوم", title: "أجّله للأسبوع القادم أم ابدأ اليوم؟", desc: "اختبر رد فعل المجتمع قبل صرف ميزانيتك." }
+];
+const badges = ["جرّبته", "اشتريته", "مفيد", "مشاركة"];
+const storageKey = "pulse15_state_v1";
+let state = { votes: {}, bookings: [], tab: "pulse" };
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+  if (saved && typeof saved === "object") {
+    state = {
+      votes: saved.votes || {},
+      bookings: Array.isArray(saved.bookings) ? saved.bookings : [],
+      tab: saved.tab === "saved" ? "saved" : "pulse"
+    };
+  }
+} catch (_) {}
+
+let timerInterval = null;
+
+function saveState() {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) {}
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function render() {
+  const feed = document.getElementById("feed");
+  const items = state.tab === "saved"
+    ? pulses.filter((p) => (state.votes[p.id] || []).length > 0)
+    : pulses;
+
+  feed.innerHTML = "";
+
+  if (items.length === 0) {
+    const emptyCard = document.createElement("div");
+    emptyCard.className = "card";
+    emptyCard.innerHTML = "<p>لا توجد نبضات محفوظة بعد. اختر وسم «جرّبته» أو «مفيد» من تبويب النبضات.</p>";
+    feed.appendChild(emptyCard);
+  } else {
+    items.forEach((p) => {
+      const picked = state.votes[p.id] || [];
+      const card = document.createElement("article");
+      card.className = "card";
+      const buttonsHtml = badges.map((b) => {
+        const activeClass = picked.includes(b) ? "active" : "";
+        return '<button type="button" class="' + activeClass + '" data-pulse="' + p.id + '" data-badge="' + escapeHtml(b) + '">' + escapeHtml(b) + "</button>";
+      }).join("");
+
+      card.innerHTML =
+        '<div class="meta"><span>' + escapeHtml(p.tag) + '</span><span>15s</span></div>' +
+        "<h2>" + escapeHtml(p.title) + "</h2>" +
+        "<p>" + escapeHtml(p.desc) + "</p>" +
+        '<div class="progress-wrap"><div class="progress-bar" data-bar="' + p.id + '"></div></div>' +
+        '<div class="tags">' + buttonsHtml + "</div>";
+      feed.appendChild(card);
+    });
+  }
+
+  const callCard = document.createElement("section");
+  callCard.className = "card";
+  callCard.innerHTML =
+    "<h2>مكالمة سريعة (3 دقائق)</h2>" +
+    "<p>الطلبات المسجلة محلياً: <strong>" + state.bookings.length + "</strong></p>" +
+    '<button class="cta" id="openCallBtn" type="button">اطلب مكالمة 3 دقائق</button>';
+  feed.appendChild(callCard);
+
+  feed.querySelectorAll("[data-badge]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.pulse;
+      const badge = btn.dataset.badge;
+      const current = new Set(state.votes[id] || []);
+      if (badge === "مشاركة" && navigator.share) {
+        navigator.share({ title: "Pulse 15", text: badge, url: location.href }).catch(() => {});
+      }
+      if (current.has(badge)) current.delete(badge);
+      else current.add(badge);
+      state.votes[id] = [...current];
+      saveState();
+      render();
+    });
+  });
+
+  document.getElementById("openCallBtn").addEventListener("click", () => {
+    document.getElementById("callModal").classList.add("open");
+  });
+
+  document.querySelectorAll("nav [data-tab]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === state.tab);
+  });
+}
+
+document.getElementById("timerBtn").addEventListener("click", (e) => {
+  clearInterval(timerInterval);
+  const bars = [...document.querySelectorAll(".progress-bar")];
+  bars.forEach((b) => (b.style.width = "0%"));
+  let elapsed = 0;
+  e.target.textContent = "15ث جارية...";
+  timerInterval = setInterval(() => {
+    elapsed += 0.25;
+    const pct = Math.min(100, (elapsed / 15) * 100);
+    bars.forEach((b) => (b.style.width = pct + "%"));
+    if (elapsed >= 15) {
+      clearInterval(timerInterval);
+      e.target.textContent = "تشغيل 15ث";
+    }
+  }, 250);
+});
+
+document.querySelectorAll("nav [data-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.tab = btn.dataset.tab;
+    saveState();
+    render();
+  });
+});
+
+document.getElementById("openCallNav").addEventListener("click", () => {
+  document.getElementById("callModal").classList.add("open");
+});
+document.getElementById("closeModalBtn").addEventListener("click", () => {
+  document.getElementById("callModal").classList.remove("open");
+});
+document.getElementById("confirmCallBtn").addEventListener("click", () => {
+  const val = document.getElementById("contactInput").value.trim();
+  if (!val) return;
+  state.bookings.push({ contact: val, at: new Date().toISOString() });
+  saveState();
+  document.getElementById("contactInput").value = "";
+  document.getElementById("callModal").classList.remove("open");
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
