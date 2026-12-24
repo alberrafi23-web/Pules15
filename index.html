@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>نبضة 15 • Pulse 15</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141822;
+      --card-2: #1b2030;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #7c5cff;
+      --accent-2: #18d2b5;
+      --border: rgba(255,255,255,0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    /* الفوق: البروفيل + زر الإضافة على اليمين */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #0b0d12;
+      font-size: 16px;
+    }
+
+    .profile-name { font-weight: 700; font-size: 15px; line-height: 1.2; }
+    .profile-sub { font-size: 12px; color: var(--muted); }
+
+    .add-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* الوسط: الفيديوهات والإشهارات */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .media-wrap {
+      position: relative;
+      background: #050608;
+      aspect-ratio: 16 / 10;
+    }
+
+    .media-wrap video,
+    .media-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(11,13,18,0.82);
+      border: 1px solid var(--border);
+    }
+
+    .badge.ad { color: #fbbf24; }
+    .badge.vid { color: var(--accent-2); }
+
+    .card-body { padding: 14px; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+    .card-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.active {
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+      background: rgba(24, 210, 181, 0.12);
+    }
+
+    /* نافذة إضافة فيديو أو إشهار */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    /* التحت: 3 نقاط/أقسام فقط */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: rgba(11, 13, 18, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .nav-item .dots { font-size: 18px; letter-spacing: 1px; line-height: 1; }
+    .nav-item.active { color: var(--text); }
+    .nav-item.active .dots { color: var(--accent); }
+
+    .call-box {
+      text-align: center;
+      padding: 28px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .call-timer {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--accent-2);
+      margin: 14px 0;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الفوق: البروفيل + زر الإضافة على اليمين -->
+  <header class="topbar">
+    <div class="profile-box" onclick="editProfile()" style="cursor:pointer;">
+      <div class="avatar" id="avatarLetter">ب</div>
+      <div>
+        <div class="profile-name" id="profileName">بدر • Pulse 15</div>
+        <div class="profile-sub">اضغط لتعديل البروفيل</div>
+      </div>
+    </div>
+    <button class="add-btn" onclick="openModal()" title="إضافة فيديو أو إشهار">+</button>
+  </header>
+
+  <!-- الوسط: الفيديوهات والإشهارات فقط -->
+  <main class="container" id="mainFeed"></main>
+
+  <!-- نافذة إضافة فيديو أو إشهار -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3>إضافة فيديو أو إشهار (15 ثانية)</h3>
+      <div class="field">
+        <label>النوع</label>
+        <select id="itemType">
+          <option value="video">فيديو مستخدم</option>
+          <option value="ad">إشهار / منتج</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>العنوان</label>
+        <input id="itemTitle" type="text" placeholder="مثال: تجربة سماعة لاسلكية" />
+      </div>
+      <div class="field">
+        <label>رابط فيديو (MP4) أو صورة</label>
+        <input id="itemMedia" type="url" placeholder="https://..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+        <button class="btn-primary" onclick="addItem()">نشر في الوسط</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- التحت: 3 نقاط فقط -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="tab-feed" onclick="switchTab('feed')">
+      <span class="dots">•</span>
+      <span>النبضات</span>
+    </button>
+    <button class="nav-item" id="tab-saved" onclick="switchTab('saved')">
+      <span class="dots">••</span>
+      <span>المحفوظات</span>
+    </button>
+    <button class="nav-item" id="tab-call" onclick="switchTab('call')">
+      <span class="dots">•••</span>
+      <span>مكالمة 3د</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "pulse15_v1_data";
+
+    const defaultData = {
+      profileName: "بدر • Pulse 15",
+      activeTab: "feed",
+      items: [
+        {
+          id: 1,
+          type: "video",
+          title: "رأي سريع بعد الشراء: هل يستحق السعر؟",
+          author: "مستخدم • 15s",
+          media: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=80",
+          isVideo: false,
+          bought: false,
+          tried: false,
+          useful: 12,
+          saved: false
+        },
+        {
+          id: 2,
+          type: "ad",
+          title: "إشهار: عرض خاص لمدة محدودة قبل الالتزام",
+          author: "إشهار موثّق • 15s",
+          media: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&q=80",
+          isVideo: false,
+          bought: false,
+          tried: true,
+          useful: 7,
+          saved: true
+        }
+      ]
+    };
+
+    let state = loadState();
+    let callInterval = null;
+    let secondsLeft = 180;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        return { ...structuredClone(defaultData), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function renderProfile() {
+      document.getElementById("profileName").textContent = state.profileName;
+      const firstChar = (state.profileName.trim()[0] || "ب").toUpperCase();
+      document.getElementById("avatarLetter").textContent = firstChar;
+    }
+
+    function editProfile() {
+      const next = prompt("اكتب اسم البروفيل:", state.profileName);
+      if (next && next.trim()) {
+        state.profileName = next.trim();
+        saveState();
+        renderProfile();
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      ["feed", "saved", "call"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab !== "call") stopCall();
+      renderMain();
+    }
+
+    function renderMain() {
+      const main = document.getElementById("mainFeed");
+
+      if (state.activeTab === "call") {
+        main.innerHTML = `
+          <div class="call-box">
+            <div class="badge vid" style="position:static;display:inline-block;">مكالمة سريعة 3 دقائق</div>
+            <div class="call-timer" id="callTimer">${formatTime(secondsLeft)}</div>
+            <p style="color:var(--muted);margin:0 0 16px;">استشارة سريعة حول منتج أو إشهار معروض في النبضات.</p>
+            <div style="display:flex;gap:10px;justify-content:center;">
+              <button class="btn-primary" style="max-width:180px;" onclick="startCall()">بدء المكالمة</button>
+              <button class="btn-cancel" onclick="resetCall()">إعادة ضبط</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const list = state.activeTab === "saved"
+        ? state.items.filter(i => i.saved)
+        : state.items;
+
+      if (!list.length) {
+        main.innerHTML = `<div class="call-box"><p style="color:var(--muted);margin:0;">لا توجد عناصر محفوظة بعد.</p></div>`;
+        return;
+      }
+
+      main.innerHTML = list.map(item => `
+        <article class="card">
+          <div class="media-wrap">
+            ${item.isVideo
+              ? `<video src="${escapeAttr(item.media)}" controls playsinline preload="metadata"></video>`
+              : `<img src="${escapeAttr(item.media)}" alt="${escapeAttr(item.title)}" />`
+            }
+            <span class="badge ${item.type === "ad" ? "ad" : "vid"}">
+              ${item.type === "ad" ? "إشهار" : "فيديو"}
+            </span>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">${escapeHtml(item.title)}</h2>
+            <div class="card-meta">${escapeHtml(item.author)}</div>
+            <div class="actions">
+              <button class="btn ${item.bought ? "active" : ""}" onclick="toggleProp(${item.id}, 'bought')">
+                ${item.bought ? "✓ اشتريته" : "اشتريته"}
+              </button>
+              <button class="btn ${item.tried ? "active" : ""}" onclick="toggleProp(${item.id}, 'tried')">
+                ${item.tried ? "✓ جربته" : "جربته"}
+              </button>
+              <button class="btn" onclick="bumpUseful(${item.id})">
+                مفيد (${item.useful})
+              </button>
+              <button class="btn ${item.saved ? "active" : ""}" onclick="toggleProp(${item.id}, 'saved')">
+                ${item.saved ? "محفوظ" : "حفظ / مشاركة"}
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function toggleProp(id, prop) {
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      item[prop] = !item[prop];
+      if (prop === "saved" && item.saved && navigator.share) {
+        navigator.share({ title: item.title, url: location.href }).catch(() => {});
+      }
+      saveState();
+      renderMain();
+    }
+
+    function bumpUseful(id) {
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      item.useful += 1;
+      saveState();
+      renderMain();
+    }
+
+    function openModal() {
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function addItem() {
+      const type = document.getElementById("itemType").value;
+      const title = document.getElementById("itemTitle").value.trim();
+      const media = document.getElementById("itemMedia").value.trim();
+      if (!title || !media) return;
+
+      const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(media);
+      state.items.unshift({
+        id: Date.now(),
+        type,
+        title,
+        author: type === "ad" ? "إشهار • 15s" : state.profileName + " • 15s",
+        media,
+        isVideo,
+        bought: false,
+        tried: false,
+        useful: 1,
+        saved: false
+      });
+
+      document.getElementById("itemTitle").value = "";
+      document.getElementById("itemMedia").value = "";
+      saveState();
+      closeModal();
+      switchTab("feed");
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startCall() {
+      if (callInterval) return;
+      callInterval = setInterval(() => {
+        if (secondsLeft > 0) {
+          secondsLeft -= 1;
+          const el = document.getElementById("callTimer");
+          if (el) el.textContent = formatTime(secondsLeft);
+        } else {
+          stopCall();
+        }
+      }, 1000);
+    }
+
+    function stopCall() {
+      clearInterval(callInterval);
+      callInterval = null;
+    }
+
+    function resetCall() {
+      stopCall();
+      secondsLeft = 180;
+      renderMain();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, "&quot;");
+    }
+
+    renderProfile();
+    switchTab(state.activeTab || "feed");
+  </script>
+</body>
+</html>
