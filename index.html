@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pulse 15</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #000; color: #fff; height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+    }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 58px;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px; z-index: 20;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.82), transparent); gap: 8px;
+    }
+    .brand { font-weight: 800; font-size: 16px; white-space: nowrap; }
+    .brand span { color: #fe2c55; }
+    .top-controls { display: flex; align-items: center; gap: 6px; }
+
+    .lang-select {
+      background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px; padding: 5px 9px; font-size: 12px; font-weight: 700; backdrop-filter: blur(8px);
+    }
+    .lang-select option { background: #111827; color: #fff; }
+
+    .profile-trigger {
+      display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 4px 10px 4px 5px;
+      border-radius: 999px; cursor: pointer; backdrop-filter: blur(8px); font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .profile-trigger .avatar-sm {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, #fe2c55, #25f4ee);
+      display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #000;
+    }
+
+    .views { flex: 1; position: relative; overflow: hidden; }
+    .view { position: absolute; inset: 0; overflow-y: auto; display: none; padding-bottom: 74px; }
+    .view.active { display: block; }
+
+    #view-home { padding-bottom: 64px; scroll-snap-type: y mandatory; }
+    .feed-card {
+      position: relative; height: calc(100dvh - 64px); width: 100%; scroll-snap-align: start;
+      background: #111; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .feed-media { width: 100%; height: 100%; object-fit: cover; background: radial-gradient(circle at top, #1f2937, #000); }
+    .feed-placeholder { text-align: center; padding: 24px; max-width: 340px; }
+    .feed-placeholder .emoji { font-size: 56px; margin-bottom: 12px; }
+    .feed-placeholder h2 { font-size: 22px; margin-bottom: 8px; }
+    .feed-placeholder p { color: #cbd5e1; font-size: 14px; line-height: 1.6; }
+
+    .side-actions {
+      position: absolute; inset-inline-start: 12px; bottom: 92px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 5;
+    }
+    .action-btn {
+      background: none; border: 0; color: #fff;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; cursor: pointer;
+    }
+    .action-btn .icon {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(0,0,0,0.45); display: grid; place-items: center; font-size: 20px;
+    }
+    .action-btn.liked .icon { color: #fe2c55; }
+
+    .feed-info {
+      position: absolute; inset-inline-end: 14px; inset-inline-start: 70px; bottom: 20px;
+      z-index: 5; text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+    }
+    .feed-info .author { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+    .feed-info .caption { font-size: 14px; color: #f1f5f9; line-height: 1.4; }
+    .tr-btn {
+      margin-top: 8px; background: rgba(255,255,255,0.18); color: #fff;
+      border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tr-box {
+      margin-top: 6px; padding: 7px 10px; border-radius: 10px;
+      background: rgba(15,23,42,0.88); border: 1px solid #334155; font-size: 12px; color: #67e8f9;
+    }
+
+    .page-pad { padding: 72px 16px 86px; max-width: 540px; margin: auto; }
+    .page-title { font-size: 19px; font-weight: 800; margin-bottom: 12px; }
+    .card { background: #161823; border: 1px solid #262938; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+
+    .list-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid #262938; }
+    .list-item:last-child { border-bottom: 0; }
+    .avatar-md {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, #25f4ee, #fe2c55);
+      display: grid; place-items: center; font-weight: 800; color: #000; flex-shrink: 0;
+    }
+    .list-body { flex: 1; }
+    .list-body .name { font-weight: 700; font-size: 14px; }
+    .list-body .sub { font-size: 13px; color: #cbd5e1; margin-top: 3px; line-height: 1.4; }
+    .mini-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .btn-sm {
+      background: #fe2c55; color: #fff; border: 0; padding: 7px 12px; border-radius: 8px;
+      font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .btn-sm.ghost { background: #262938; color: #e2e8f0; }
+
+    label { display: block; font-size: 12px; color: #cbd5e1; margin: 10px 0 5px; }
+    input, textarea {
+      width: 100%; background: #0b0d14; color: #fff; border: 1px solid #2d3247;
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 66px; }
+    .btn-primary {
+      width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 10px;
+      background: #fe2c55; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%; margin-top: 8px; padding: 11px; border: 1px solid #334155;
+      border-radius: 10px; background: #1e293b; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+
+    .loc-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+    .social-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .social-btn {
+      text-decoration: none; color: #fff; background: #262938; padding: 10px;
+      border-radius: 10px; text-align: center; font-size: 13px; font-weight: 700; display: block;
+    }
+    .social-btn.wa { background: #16a34a; }
+    .social-btn.fb { background: #2563eb; }
+    .social-btn.tt { background: #111; border: 1px solid #25f4ee; }
+    .social-btn.ig { background: #db2777; }
+    .social-btn.map { background: #0284c7; }
+
+    .stats { display: flex; justify-content: space-around; text-align: center; margin: 12px 0; }
+    .stats strong { display: block; font-size: 18px; }
+    .stats span { font-size: 12px; color: #94a3b8; }
+
+    .drawer {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 45;
+      display: none; align-items: flex-end;
+    }
+    .drawer.open { display: flex; }
+    .drawer-panel {
+      width: 100%; max-height: 75dvh; background: #141722;
+      border-top-left-radius: 18px; border-top-right-radius: 18px; padding: 16px; overflow-y: auto;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #000;
+      border-top: 1px solid #1f2937; display: flex; align-items: center; justify-content: space-around; z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: 0; color: #94a3b8;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; cursor: pointer; width: 20%;
+    }
+    .nav-btn .ico { font-size: 20px; }
+    .nav-btn.active { color: #fff; font-weight: 700; }
+    .add-pill {
+      width: 48px; height: 32px; border-radius: 9px; background: #fff; color: #000;
+      display: grid; place-items: center; font-size: 22px; font-weight: 900;
+      box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55;
+    }
+
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #052e16; font-weight: 800; font-size: 13px;
+      padding: 8px 16px; border-radius: 999px; z-index: 60; display: none;
+    }
+    .status-note { font-size: 12px; color: #34d399; margin-top: 8px; min-height: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">Pulse <span>15</span></div>
+    <div class="top-controls">
+      <select class="lang-select" id="langSelect" aria-label="Language">
+        <option value="auto">🌍 Auto</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="ar">🇲🇦 العربية</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="es">🇪🇸 Español</option>
+      </select>
+      <button class="profile-trigger" id="topProfileBtn" type="button">
+        <div class="avatar-sm" id="topAvatar">P</div>
+        <span id="topName">Profil</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast">OK</div>
+
+  <main class="views">
+    <section class="view active" id="view-home"></section>
+
+    <section class="view" id="view-friends">
+      <div class="page-pad">
+        <div class="page-title" data-i18n="friendsTitle">Amis & abonnés</div>
+        <div class="card">
+          <div style="display:flex; gap:8px;">
+            <input id="friendInput" data-i18n-ph="friendPh" placeholder="Ajouter un ami (nom ou @pseudo)" />
+            <button class="btn-sm" id="addFriendBtn" type="button" data-i18n="add">Ajouter</button>
+          </div>
+        </div>
+        <div class="card" id="friendsList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-add">
+      <div class="page-pad">
+        <div class="page-title" data-i18n="addTitle">Publier photo ou vidéo</div>
+        <div class="card">
+          <label data-i18n="chooseMedia">Choisir une photo ou vidéo</label>
+          <input id="mediaFile" type="file" accept="image/*,video/*" />
+          <label data-i18n="captionLbl">Description</label>
+          <textarea id="mediaCaption" data-i18n-ph="captionPh" placeholder="Écrire une légende..."></textarea>
+          <div id="mediaPreview" style="margin-top:12px;"></div>
+          <button class="btn-primary" id="publishBtn" type="button" data-i18n="publish">Publier</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-messages">
+      <div class="page-pad">
+        <div class="page-title" data-i18n="messagesTitle">Messages</div>
+        <div class="card" id="messagesList"></div>
+        <div class="card">
+          <label data-i18n="quickMsg">Message rapide</label>
+          <input id="msgTo" placeholder="@username" />
+          <input id="msgText" style="margin-top:8px;" data-i18n-ph="msgPh" placeholder="Écrire un message..." />
+          <button class="btn-primary" id="sendMsgBtn" type="button" data-i18n="send">Envoyer</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-profile">
+      <div class="page-pad">
+        <div class="card" style="text-align:center;">
+          <div class="avatar-md" id="profileAvatar" style="width:74px;height:74px;font-size:28px;margin:0 auto 10px;">P</div>
+          <h3 id="displayFullName">Utilisateur Pulse 15</h3>
+          <p style="color:#94a3b8;font-size:13px;" id="displayHandle">@pulse15</p>
+          <p style="color:#cbd5e1;font-size:13px;margin-top:6px;" id="displayBio"></p>
+
+          <div class="stats">
+            <div><strong id="statPosts">1</strong><span data-i18n="statPosts">Posts</span></div>
+            <div><strong id="statFriends">3</strong><span data-i18n="statFriends">Amis</span></div>
+            <div><strong id="statLikes">12</strong><span data-i18n="statLikes">J'aime</span></div>
+          </div>
+
+          <button class="btn-secondary" id="shareProfileBtn" type="button" data-i18n="shareProfile">Partager le profil</button>
+        </div>
+
+        <div class="card">
+          <div class="page-title" style="font-size:16px;" data-i18n="infoTitle">Informations & contact</div>
+          <label data-i18n="fullName">Nom et prénom</label>
+          <input id="pfName" />
+
+          <label data-i18n="handle">Pseudo (@)</label>
+          <input id="pfHandle" placeholder="@username" />
+
+          <label data-i18n="phone">Téléphone</label>
+          <input id="pfPhone" type="tel" placeholder="+33 6 00 00 00 00" />
+
+          <label>Gmail / Email</label>
+          <input id="pfEmail" type="email" placeholder="name@gmail.com" />
+
+          <label data-i18n="location">Adresse / Ville / Pays</label>
+          <input id="pfLocation" placeholder="Paris, France" />
+          <div class="loc-row">
+            <button class="btn-sm ghost" id="gpsBtn" type="button">📍 GPS</button>
+            <a class="social-btn map" id="linkMap" target="_blank" rel="noopener" style="flex:1;padding:7px;" data-i18n="openMap">🗺️ Carte</a>
+            <button class="btn-sm" id="shareLocBtn" type="button" data-i18n="shareLoc">📤 Position</button>
+          </div>
+
+          <label data-i18n="bio">Bio</label>
+          <textarea id="pfBio"></textarea>
+
+          <div class="page-title" style="font-size:16px;margin-top:14px;" data-i18n="socialsTitle">Réseaux sociaux</div>
+          <label>TikTok</label>
+          <input id="pfTiktok" type="url" placeholder="https://www.tiktok.com/@username" />
+
+          <label>Facebook</label>
+          <input id="pfFacebook" type="url" placeholder="https://facebook.com/username" />
+
+          <label>WhatsApp</label>
+          <input id="pfWhatsapp" type="tel" placeholder="33600000000" />
+
+          <label>Instagram</label>
+          <input id="pf
