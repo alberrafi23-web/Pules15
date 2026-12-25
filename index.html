@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pulse 15</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #000; color: #fff; height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+    }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 56px;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; z-index: 20;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+    }
+    .brand { font-weight: 800; font-size: 17px; }
+    .brand span { color: #fe2c55; }
+
+    .profile-trigger {
+      display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.24); color: #fff; padding: 4px 11px 4px 5px;
+      border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 700;
+    }
+    .avatar-sm {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, #fe2c55, #25f4ee);
+      display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #000; flex-shrink: 0;
+    }
+
+    .views { flex: 1; position: relative; overflow: hidden; }
+    .view { position: absolute; inset: 0; overflow-y: auto; display: none; padding-bottom: 76px; }
+    .view.active { display: block; }
+
+    #view-home { padding-bottom: 64px; scroll-snap-type: y mandatory; }
+    .feed-card {
+      position: relative; height: calc(100dvh - 64px); width: 100%; scroll-snap-align: start;
+      background: #090b10; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .feed-media { width: 100%; height: 100%; object-fit: cover; }
+    .feed-stage {
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at 30% 20%, rgba(254,44,85,0.28), transparent 45%),
+                  radial-gradient(circle at 80% 70%, rgba(37,244,238,0.22), transparent 50%),
+                  #090b10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px; text-align: center;
+    }
+    .feed-badge {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); margin-bottom: 14px;
+    }
+    .feed-stage h2 { font-size: 24px; margin-bottom: 10px; }
+    .feed-stage p { color: #cbd5e1; font-size: 14px; line-height: 1.6; max-width: 340px; }
+
+    .side-actions {
+      position: absolute; inset-inline-start: 12px; bottom: 92px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 5;
+    }
+    .action-btn {
+      background: none; border: 0; color: #fff;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; cursor: pointer;
+    }
+    .action-btn .icon {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(0,0,0,0.55); display: grid; place-items: center; font-size: 20px;
+    }
+    .action-btn.liked .icon { color: #fe2c55; }
+
+    .feed-info {
+      position: absolute; inset-inline-end: 14px; inset-inline-start: 70px; bottom: 20px;
+      z-index: 5; text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+    }
+    .feed-info .author { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+    .feed-info .caption { font-size: 14px; color: #f1f5f9; line-height: 1.4; }
+    .tr-btn {
+      margin-top: 8px; background: rgba(255,255,255,0.2); color: #fff;
+      border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tr-box {
+      margin-top: 6px; padding: 7px 10px; border-radius: 10px;
+      background: rgba(15,23,42,0.92); border: 1px solid #334155; font-size: 12px; color: #67e8f9;
+    }
+
+    .page-pad { padding: 68px 14px 86px; max-width: 540px; margin: auto; }
+    .page-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+    .card { background: #161823; border: 1px solid #262938; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .cam-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .cam-video { width: 100%; max-height: 260px; border-radius: 12px; background: #000; object-fit: cover; margin-top: 10px; }
+    .list-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid #262938; }
+    .list-item:last-child { border-bottom: 0; }
+    .avatar-md {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, #25f4ee, #fe2c55);
+      display: grid; place-items: center; font-weight: 800; color: #000; flex-shrink: 0;
+    }
+    .btn-sm {
+      background: #fe2c55; color: #fff; border: 0; padding: 8px 12px; border-radius: 8px;
+      font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .btn-sm.ghost { background: #262938; color: #e2e8f0; }
+    .btn-sm.rec { background: #dc2626; }
+
+    label { display: block; font-size: 12px; color: #cbd5e1; margin: 10px 0 4px; }
+    input, textarea, select {
+      width: 100%; background: #0b0d14; color: #fff; border: 1px solid #2d3247;
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 66px; }
+    .btn-primary {
+      width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 10px;
+      background: #fe2c55; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%; margin-top: 8px; padding: 11px; border: 1px solid #334155;
+      border-radius: 10px; background: #1e293b; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+
+    .social-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .social-btn {
+      text-decoration: none; color: #fff; background: #262938; padding: 10px;
+      border-radius: 10px; text-align: center; font-size: 13px; font-weight: 700; display: block;
+    }
+    .social-btn.wa { background: #16a34a; }
+    .social-btn.fb { background: #2563eb; }
+    .social-btn.tt { background: #111; border: 1px solid #25f4ee; }
+    .social-btn.ig { background: #db2777; }
+    .social-btn.map { background: #0284c7; }
+
+    .stats { display: flex; justify-content: space-around; text-align: center; margin: 12px 0; }
+    .stats strong { display: block; font-size: 18px; }
+    .stats span { font-size: 12px; color: #94a3b8; }
+
+    .drawer {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 45;
+      display: none; align-items: flex-end;
+    }
+    .drawer.open { display: flex; }
+    .drawer-panel {
+      width: 100%; max-height: 75dvh; background: #141722;
+      border-top-left-radius: 18px; border-top-right-radius: 18px; padding: 16px; overflow-y: auto;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #000;
+      border-top: 1px solid #1f2937; display: flex; align-items: center; justify-content: space-around; z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: 0; color: #94a3b8;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; cursor: pointer; width: 20%;
+    }
+    .nav-btn.active { color: #fff; font-weight: 700; }
+    .add-pill {
+      width: 48px; height: 32px; border-radius: 9px; background: #fff; color: #000;
+      display: grid; place-items: center; font-size: 22px; font-weight: 900;
+      box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55;
+    }
+
+    .toast {
+      position: fixed; top: 66px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #052e16; font-weight: 800; font-size: 12px;
+      padding: 8px 16px; border-radius: 999px; z-index: 60; display: none;
+    }
+    .status-note { font-size: 12px; color: #34d399; margin-top: 8px; min-height: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">Pulse <span>15</span></div>
+    <button class="profile-trigger" id="topProfileBtn" type="button">
+      <div class="avatar-sm" id="topAvatar">P</div>
+      <span id="topName">Profil</span>
+    </button>
+  </header>
+
+  <div class="toast" id="toast">OK</div>
+
+  <main class="views">
+    <section class="view active" id="view-home"></section>
+
+    <section class="view" id="view-friends">
+      <div class="page-pad">
+        <div class="page-title" data-i18n="friendsTitle">Amis & abonnés</div>
+        <div class="card row">
+          <input id="friendInput" data-i18n-ph="friendPh" placeholder="Ajouter un ami (@pseudo)" />
+          <button class="btn-sm" id="addFriendBtn" type="button" data-i18n="add">Ajouter</button>
+        </div>
+        <div class="card" id="friendsList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-add">
+      <div class="page-pad">
+        <div class="page-title" data-i18n="addTitle">Publier photo ou vidéo</div>
+        <div class="card">
+          <div class="cam-controls">
+            <button class="btn-sm" id="openCamBtn" type="button">Caméra direct</button>
+            <button class="btn-sm ghost" id="switchCamBtn" type="button">Changer caméra</button>
+            <button class="btn-sm ghost" id="snapPhotoBtn" type="button" disabled>Photo</button>
+            <button class="btn-sm ghost" id="recVideoBtn" type="button" disabled>Vidéo</button>
+          </div>
+          <video id="cameraPreview" class="cam-video" autoplay playsinline muted style="display:none;"></video>
+          <canvas id="snapCanvas" style="display:none;"></canvas>
+
+          <label data-i18n="chooseMedia">Ou importer depuis l'appareil</label>
+          <input id="mediaFile" type="file" accept="image/*,video/*" capture="environment" />
+
+          <label data-i18n="captionLbl">Description</label>
+          <textarea id="mediaCaption" data-i18n-ph="captionPh" placeholder="Écrire une légende..."></textarea>
+          <div id="mediaPreview" style="margin-top:12px;"></div>
+          <button class="btn-primary" id="publishBtn" type="button" data-i18n="publish">Publier</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-messages">
+      <div class="page-pad">
+        <div class="page-title" data-i18n="messagesTitle">Messages</div>
+        <div class="card" id="messagesList"></div>
+        <div class="card">
+          <input id="msgTo" placeholder="@username" />
+          <input id="msgText" style="margin-top:8px;" data-i18n-ph="msgPh" placeholder="Écrire un message..." />
+          <button class="btn-primary" id="sendMsgBtn" type="button" data-i18n="send">Envoyer</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-profile">
+      <div class="page-pad">
+        <div class="card" style="text-align:center;">
+          <div class="avatar-md" id="profileAvatar" style="width:74px;height:74px;font-size:28px;margin:0 auto 10px;">P</div>
+          <h3 id="displayFullName">Utilisateur Pulse 15</h3>
+          <p style="color:#94a3b8;font-size:13px;" id="displayHandle">@pulse15</p>
+          <p style="color:#cbd5e1;font-size:13px;margin-top:6px;" id="displayBio"></p>
+
+          <div class="stats">
+            <div><strong id="statPosts">2</strong><span data-i18n="statPosts">Posts</span></div>
+            <div><strong id="statFriends">2</strong><span data-i18n="statFriends">Amis</span></div>
+            <div><strong id="statLikes">36</strong><span data-i18n="statLikes">J'aime</span></div>
+          </div>
+
+          <button class="btn-secondary" id="shareProfileBtn" type="button" data-i18n="shareProfile">Partager le profil</button>
+        </div>
+
+        <div class="card">
+          <div class="page-title" style="font-size:16px;" data-i18n="langSection">Langue de l'application</div>
+          <select id="langSelect">
+            <option value="auto">Auto (Pays / Navigateur)</option>
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="it">Italiano</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="page-title" style="font-size:16px;" data-i18n="infoTitle">Informations & contact</div>
+          <label data-i18n="fullName">Nom et prénom</label>
+          <input id="pf_name" />
+
+          <label data-i18n="handle">Pseudo (@)</label>
+          <input id="pf_handle" placeholder="@username" />
+
+          <label data-i18n="phone">Téléphone</label>
+          <input id="pf_phone" type="tel" placeholder="+33 6 00 00 00 00" />
+
+          <label>Gmail / Email</label>
+          <input id="pf_email" type="email" placeholder="name@gmail.com" />
+
+          <label data-i18n="location">Adresse / Ville / Pays</label>
+          <input id="pf_location" placeholder="Paris, France" />
+          <div class="row" style="margin-top:8px;">
+            <button class="btn-sm ghost" id="gpsBtn" type="button">GPS</button>
+            <a class="social-btn map" id="linkMap" target="_blank" rel="noopener" style="flex:1;padding:7px;" data-i18n="openMap">Carte</a>
+            <button class="btn-sm" id="shareLocBtn" type="button" data-i18n="shareLoc">Position</button>
+          </div>
+
+          <label data-i18n="bio">Bio</label>
+          <textarea id="pf_bio"></textarea>
+
+          <div class="page-title" style="font-size:16px;margin-top:14px;" data-i18n="socialsTitle">Réseaux sociaux</div>
+          <label>TikTok</label><input id="pf_tiktok" type="url" placeholder="https://www.tiktok.com/@username" />
+          <label>Facebook</label><input id="pf_facebook" type="url" placeholder="https://facebook.com/username" />
+          <label>WhatsApp</label><input id="pf_whatsapp" type="tel" placeholder="33600000000" />
+          <label>Instagram</label><input id="pf_instagram" type="url" placeholder="https://instagram.com/username" />
+          <label data-i18n="website">Site web</label><input id="pf_website" type="url" placeholder="https://example.com" />
+
+          <button class="btn-primary" id="saveProfileBtn" type="button" data-i18n="saveAll">Enregistrer tout</button>
+          <div class="status-note" id="profileStatus"></div>
+        </div>
+
+        <div class="card">
+          <div class="page-title" style="font-size:16px;" data-i18n="directLinks">Actions rapides</div>
+          <div class="social-grid">
+            <a class="social-btn" id="linkCall" href="#">Appel</a>
+            <a class="social-btn" id="linkMail" href="#">Gmail</a>
+            <a class="social-btn wa" id="linkWa" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="social-btn tt" id="linkTt" target="_blank" rel="noopener">TikTok</a>
+            <a class="social-btn fb" id="linkFb" target="_blank" rel="noopener">Facebook</a>
+            <a class="social-btn ig" id="linkIg" target="_blank" rel="noopener">Instagram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer" id="commentDrawer">
+    <div class="drawer-panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <strong data-i18n="comments">Commentaires</strong>
+        <button class="btn-sm ghost" id="closeDrawerBtn" type="button">X</button>
+      </div>
+      <div id="commentsList"></div>
+      <div class="row" style="margin-top:10px;">
+        <input id="commentInput" data-i18n-ph="commentPh" placeholder="Ajouter un commentaire..." />
+        <button class="btn-sm" id="addCommentBtn" type="button" data-i18n="send">Envoyer</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home" type="button"><span class="icon">H</span><span data-i18n="navHome">Accueil</span></button>
+    <button class="nav-btn" data-view="friends" type="button"><span class="icon">F</span><span data-i18n="navFriends">Amis</span></button>
+    <button class="nav-btn" data-view="add" type="button"><span class="add-pill">+</span></button>
+    <button class="nav-btn" data-view="messages" type="button"><span class="icon">M</span><span data-i18n="navMsg">Messages</span></button>
+    <button class="nav-btn" data-view="profile" type="button"><span class="icon">P</span><span data-i18n="navMe">Moi</span></button>
+  </nav>
+
+  <script>
+    (function () {
+      const I18N = {
+        fr: {
+          profile: "Profil", navHome: "Accueil", navFriends: "Amis", navMsg: "Messages", navMe: "Moi",
+          friendsTitle: "Amis & abonnés", friendPh: "Ajouter un ami (@pseudo)", add: "Ajouter",
+          addTitle: "Publier photo ou vidéo", chooseMedia: "Ou importer depuis l'appareil", captionLbl: "Description",
+          captionPh: "Écrire une légende...", publish: "Publier", messagesTitle: "Messages", msgPh: "Écrire un message...",
+          send: "Envoyer", statPosts: "Posts", statFriends: "Amis", statLikes: "J'aime", shareProfile: "Partager le profil",
+          langSection: "Langue de l'application", infoTitle: "Informations & contact", fullName: "Nom et prénom",
+          handle: "Pseudo (@)", phone: "Téléphone", location: "Adresse / Ville / Pays", openMap: "Carte",
+          shareLoc: "Position", bio: "Bio", socialsTitle: "Réseaux sociaux", website: "Site web", saveAll: "Enregistrer tout",
+          saved: "Enregistré", directLinks: "Actions rapides", comments: "Commentaires", commentPh: "Ajouter un commentaire...",
+          translate: "Traduire", welcomeTitle: "Flux Pulse 15",
+          welcomeDesc: "Faites défiler vers le bas ou appuyez sur + pour publier un clip.", share: "Partager", copied: "Lien copié"
+        },
+        ar: {
+          profile: "البروفايل", navHome: "الرئيسية", navFriends: "الأصدقاء", navMsg: "الرسائل", navMe: "أنا",
+          friendsTitle: "الأصدقاء والمتابعون", friendPh: "أضف صديقاً (@لقب)", add: "إضافة",
+          addTitle: "نشر صورة أو فيديو", chooseMedia: "أو استيراد من الجهاز", captionLbl: "الوصف",
+          captionPh: "اكتب تعليقاً...", publish: "نشر", messagesTitle: "الرسائل", msgPh: "اكتب رسالتك...",
+          send: "إرسال", statPosts: "منشورات", statFriends: "أصدقاء", statLikes: "إعجابات", shareProfile: "مشاركة البروفايل",
+          langSection: "لغة التطبيق", infoTitle: "معلومات التواصل", fullName: "الاسم واللقب",
+          handle: "اللقب (@)", phone: "رقم الهاتف", location: "العنوان / المدينة / البلد", openMap: "الخريطة",
+          shareLoc: "الموقع", bio: "نبذة", socialsTitle: "روابط التواصل", website: "الموقع", saveAll: "حفظ جميع البيانات",
+          saved: "تم الحفظ", directLinks: "روابط مباشرة", comments: "التعليقات", commentPh: "أضف تعليقاً...",
+          translate: "ترجمة", welcomeTitle: "خلاصة نبضة 15",
+          welcomeDesc: "اسحب للأسفل للتصفح أو اضغط + لنشر مقطع جديد.", share: "مشاركة", copied: "تم نسخ الرابط"
+        },
+        en: {
+          profile: "Profile", navHome: "Home", navFriends: "Friends", navMsg: "Messages", navMe: "Me",
+          friendsTitle: "Friends & followers", friendPh: "Add friend (@handle)", add: "Add",
+          addTitle: "Post photo or video", chooseMedia: "Or import from device", captionLbl: "Caption",
+          captionPh: "Write a caption...", publish: "Post", messagesTitle: "Messages", msgPh: "Write a message...",
+          send: "Send", statPosts: "Posts", statFriends: "Friends", statLikes: "Likes", shareProfile: "Share profile",
+          langSection: "App language", infoTitle: "Info & contact", fullName: "Full name",
+          handle: "Handle (@)", phone: "Phone", location: "Address / City / Country", openMap: "Map",
+          shareLoc: "Location", bio: "Bio", socialsTitle: "Social links", website: "Website", saveAll: "Save all",
+          saved: "Saved", directLinks: "Quick actions", comments: "Comments", commentPh: "Add a comment...",
+          translate: "Translate", welcomeTitle: "Pulse 15 Feed",
+          welcomeDesc: "Swipe down to browse or tap + to post a clip.", share: "Share", copied: "Link copied"
+        },
+        it: {
+          profile: "Profilo", navHome: "Home", navFriends: "Amici", navMsg: "Messaggi", navMe: "Io",
+          friendsTitle: "Amici e follower", friendPh: "Aggiungi amico (@tag)", add: "Aggiungi",
+          addTitle: "Pubblica foto o video", chooseMedia: "Oppure importa dal dispositivo", captionLbl: "Descrizione",
+          captionPh: "Scrivi una didascalia...", publish: "Pubblica", messagesTitle: "Messaggi", msgPh: "Scrivi un messaggio...",
+          send: "Invia", statPosts: "Post", statFriends: "Amici", statLikes: "Mi piace", shareProfile: "Condividi profilo",
+          langSection: "Lingua app", infoTitle: "Info e contatti", fullName: "Nome e cognome",
+          handle: "Tag (@)", phone: "Telefono", location: "Indirizzo / Città / Paese", openMap: "Mappa",
+          shareLoc: "Posizione", bio: "Bio", socialsTitle: "Social", website: "Sito web", saveAll: "Salva tutto",
+          saved: "Salvato", directLinks: "Azioni rapide", comments: "Commenti", commentPh: "Aggiungi un commento...",
+          translate: "Traduci", welcomeTitle: "Feed Pulse 15",
+          welcomeDesc: "Scorri in basso o tocca + per pubblicare.", share: "Condividi", copied: "Link copiato"
+        },
+        es: {
+          profile: "Perfil", navHome: "Inicio", navFriends: "Amigos", navMsg: "Mensajes", navMe: "Yo",
+          friendsTitle: "Amigos y seguidores", friendPh: "Añadir amigo (@usuario)", add: "Añadir",
+          addTitle: "Publicar foto o video", chooseMedia: "O importar desde el dispositivo", captionLbl: "Descripción",
+          captionPh: "Escribe una leyenda...", publish: "Publicar", messagesTitle: "Mensajes", msgPh: "Escribe un mensaje...",
+          send: "Enviar", statPosts: "Posts", statFriends: "Amigos", statLikes: "Me gusta", shareProfile: "Compartir perfil",
+          langSection: "Idioma de la app", infoTitle: "Información y contacto", fullName: "Nombre completo",
+          handle: "Usuario (@)", phone: "Teléfono", location: "Dirección / Ciudad / País", openMap: "Mapa",
+          shareLoc: "Ubicación", bio: "Bio", socialsTitle: "Redes sociales", website: "Sitio web", saveAll: "Guardar todo",
+          saved: "Guardado", directLinks: "Acciones rápidas", comments: "Comentarios", commentPh: "Añadir un comentario...",
+          translate: "Traducir", welcomeTitle: "Feed Pulse 15",
+          welcomeDesc: "Desliza hacia abajo o toca + para publicar.", share: "Compartir", copied: "Enlace copiado"
+        }
+      };
+
+      const CC = { FR: "fr", BE: "fr", CH: "fr", CA: "fr", TN: "fr", DZ: "fr", SA: "ar", AE: "ar", EG: "ar", IT: "it", ES: "es" };
+      const fields = ["name", "handle", "phone", "email", "location", "bio", "tiktok", "facebook", "whatsapp", "instagram", "website"];
+
+      function safeRead(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw) ?? fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeWrite(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const defaultPosts = [
+        {
+          id: "p1",
+          type: "feed",
+          badge: "FOR YOU",
+          author: "@pulse15",
+          caption: "Bienvenue sur Pulse 15 — Faites défiler pour découvrir",
+          likes: 24,
+          liked: false,
+          comments: [{ id: "c1", author: "@camille_p15", text: "Super !" }]
+        },
+        {
+          id: "p2",
+          type: "feed",
+          badge: "LIVE CAM",
+          author: "@studio_15",
+          caption: "Appuyez sur + pour filmer directement avec votre caméra",
+          likes: 12,
+          liked: false,
+          comments: []
+        }
+      ];
+
+      let langMode = localStorage.getItem("p15_lang_mode") || "auto";
+      let activeLang = "fr";
+      let currentPostId = null;
+      let selectedMedia = null;
+      let camStream = null;
+      let facingMode = "environment";
+      let mediaRecorder = null;
+      let recordedChunks = [];
+
+      let profile = Object.assign({ name: "Utilisateur Pulse 15", handle: "@pulse15" }, safeRead("p15_profile", {}));
+      let friends = safeRead("p15_friends", [{ name: "Mehdi", handle: "@mehdi_15" }, { name: "Camille", handle: "@camille_p15" }]);
+      let messages = safeRead("p15_messages", [{ id: "m1", from: "@mehdi_15", text: "Salut ! Traduis ce message." }]);
+      let posts = safeRead("p15_posts_v2", defaultPosts);
+      if (!Array.isArray(posts) || posts.length === 0) posts = defaultPosts.slice();
+
+      const toastEl = document.getElementById("toast");
+      const drawerEl = document.getElementById("commentDrawer");
+      const viewHome = document.getElementById("view-home");
+      const langSelect = document.getElementById("langSelect");
+      const cameraPreview = document.getElementById("cameraPreview");
+      const snapPhotoBtn = document.getElementById("snapPhotoBtn");
+      const recVideoBtn = document.getElementById("recVideoBtn");
+      const mediaPreview = document.getElementById("mediaPreview");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.display = "block";
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { toastEl.style.display = "none"; }, 1800);
+      }
+
+      function normalizeUrl(val) {
+        const v = String(val || "").trim();
+        if (!v) return "";
+        return /^https?:\/\//i.test(v) ? v : "https://" + v;
+      }
+
+      function normalizeHandle(val) {
+        const v = String(val || "").trim();
+        if (!v) return "@pulse15";
+        return v.startsWith("@") ? v : "@" + v;
+      }
+
+      function detectLang() {
+        if (langMode !== "auto" && I18N[langMode]) return langMode;
+        const navLangs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || "fr"];
+        for (const l of navLangs) {
+          const parts = String(l).split(/[-_]/);
+          const base = parts[0].toLowerCase();
+          const region = (parts[1] || "").toUpperCase();
+          if (I18N[base]) return base;
+          if (CC[region] && I18N[CC[region]]) return CC[region];
+        }
+        return "fr";
+      }
+
+      function t(key) {
+        return (I18N[activeLang] && I18N[activeLang][key]) || I18N.fr[key] || key;
+      }
+
+      function stopCamera() {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          try { mediaRecorder.stop(); } catch {}
+        }
+        mediaRecorder = null;
+        if (camStream) {
+          camStream.getTracks().forEach(tr => tr.stop());
+          camStream = null;
+        }
+        cameraPreview.style.display = "none";
+        snapPhotoBtn.disabled = true;
+        recVideoBtn.disabled = true;
+        recVideoBtn.classList.remove("rec");
+        recVideoBtn.textContent = "Vidéo";
+      }
+
+      async function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("Caméra non supportée");
+          return;
+        }
+        stopCamera();
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: true });
+          cameraPreview.srcObject = camStream;
+          cameraPreview.style.display = "block";
+          snapPhotoBtn.disabled = false;
+          recVideoBtn.disabled = typeof MediaRecorder !== "undefined";
+        } catch {
+          showToast("Autorisez la caméra");
+        }
+      }
+
+      function setPreviewMedia(media) {
+        selectedMedia = media;
+        mediaPreview.innerHTML = media.type === "video"
+          ? `<video src="${media.src}" controls style="width:100%;max-height:240px;border-radius:10px;"></video>`
+          : `<img src="${media.src}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;" />`;
+      }
+
+      function applyLang() {
+        activeLang = detectLang();
+        const isRtl = activeLang === "ar";
+        document.documentElement.lang = activeLang;
+        document.documentElement.dir = isRtl ? "rtl" : "ltr";
+
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+          const key = el.dataset.i18n;
+          if (I18N[activeLang]?.[key]) el.textContent = I18N[activeLang][key];
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+          const key = el.dataset.i18nPh;
+          if (I18N[activeLang]?.[key]) el.placeholder = I18N[activeLang][key];
+        });
+
+        renderFeed();
+        renderProfile();
+      }
+
+      function switchView(name) {
+        if (name !== "add") stopCamera();
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+      }
+
+      async function translateText(text, target) {
+        const q = String(text || "").trim();
+        if (!q || !target) return q;
+        try {
+          const r = await fetch(
+            `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=autodetect|${encodeURIComponent(target)}`
+          );
+          if (!r.ok) return q;
+          const j = await r.json();
+          return j?.responseData?.translatedText || q;
+        } catch {
+          return q;
+        }
+      }
+
+      function renderFeed() {
+        viewHome.innerHTML = posts.map(post => {
+          let mediaHtml = `
+            <div class="feed-stage">
+              <div class="feed-badge">${escapeHtml(post.badge || "PULSE 15")}</div>
+              <h2>${escapeHtml(t("welcomeTitle"))}</h2>
+              <p>${escapeHtml(t("welcomeDesc"))}</p>
+            </div>
+          `;
+          if (post.type === "image" && post.src) {
+            mediaHtml = `<img class="feed-media" src="${post.src}" alt="" />`;
+          } else if (post.type === "video" && post.src) {
+            mediaHtml = `<video class="feed-media" src="${post.src}" autoplay muted controls playsinline loop></video>`;
+          }
+
+          const commentCount = Array.isArray(post.comments) ? post.comments.length : 0;
+
+          return `
+            <article class="feed-card" data-id="${escapeHtml(post.id)}">
+              ${mediaHtml}
+              <div class="side-actions">
+                <button class="action-btn like-btn ${post.liked ? "liked" : ""}" type="button" data-action="like" data-id="${escapeHtml(post.id)}">
+                  <span class="icon">♥</span>
+                  <span>${Number(post.likes) || 0}</span>
+                </button>
+                <button class="action-btn" type="button" data-action="comment" data-id="${escapeHtml(post.id)}">
+                  <span class="icon">💬</span>
+                  <span>${commentCount}</span>
+                </button>
+                <button class="action-btn" type="button" data-action="share" data-id="${escapeHtml(post.id)}">
+                  <span class="icon">↗</span>
+                  <span>${escapeHtml(t("share"))}</span>
+                </button>
+              </div>
+              <div class="feed-info">
+                <div class="author">${escapeHtml(post.author || "@pulse15")}</div>
+                <div class="caption">${escapeHtml(post.caption || "")}</div>
+                <button class="tr-btn" type="button" data-action="translate" data-id="${escapeHtml(post.id)}">${escapeHtml(t("translate"))}</button>
+                <div class="tr-box" id="tr-${escapeHtml(post.id)}" style="display:none;"></div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderFriends() {
+        const list = document.getElementById("friendsList");
+        if (!friends.length) {
+          list.innerHTML = `<p style="color:#94a3b8;font-size:13px;">—</p>`;
+          return;
+        }
+        list.innerHTML = friends.map((f, idx) => `
+          <div class="list-item">
+            <div class="avatar-md">${escapeHtml((f.name || f.handle || "A")[0].toUpperCase())}</div>
+            <div style="flex:1;">
+              <strong>${escapeHtml(f.name || f.handle)}</strong>
+              <div style="color:#94a3b8;font-size:12px;">${escapeHtml(normalizeHandle(f.handle))}</div>
+            </div>
+            <button class="btn-sm ghost" type="button" data-remove-friend="${idx}">X</button>
+          </div>
+        `).join("");
+      }
+
+      function renderMessages() {
+        const list = document.getElementById("messagesList");
+        if (!messages.length) {
+          list.innerHTML = `<p style="color:#94a3b8;font-size:13px;">—</p>`;
+          return;
+        }
+        list.innerHTML = messages.map(m => `
+          <div class="list-item">
+            <div class="avatar-md">${escapeHtml((m.from || "M").replace(/^@/, "")[0].toUpperCase())}</div>
+            <div style="flex:1;">
+              <strong>${escapeHtml(normalizeHandle(m.from))}</strong>
+              <p style="font-size:13px;color:#e2e8f0;margin-top:2px;">${escapeHtml(m.text)}</p>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderComments() {
+        const list = document.getElementById("commentsList");
+        const post = posts.find(p => p.id === currentPostId);
+        if (!post || !Array.isArray(post.comments) || !post.comments.length) {
+          list.innerHTML = `<p style="color:#94a3b8;font-size:13px;">—</p>`;
+          return;
+        }
+        list.innerHTML = post.comments.map(c => `
+          <div class="list-item">
+            <div class="avatar-md" style="width:34px;height:34px;font-size:13px;">${escapeHtml((c.author || "U").replace(/^@/, "")[0].toUpperCase())}</div>
+            <div>
+              <strong style="font-size:13px;">${escapeHtml(normalizeHandle(c.author))}</strong>
+              <p style="font-size:13px;color:#e2e8f0;">${escapeHtml(c.text)}</p>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function updateLinks() {
+        const phoneClean = String(profile.phone || "").replace(/[^\d+]/g, "");
+        const waClean = String(profile.whatsapp || profile.phone || "").replace(/\D/g, "");
+        const loc = String(profile.location || "").trim();
+
+        document.getElementById("linkCall").href = phoneClean ? `tel:${phoneClean}` : "#";
+        document.getElementById("linkMail").href = profile.email ? `mailto:${encodeURIComponent(profile.email.trim())}` : "#";
+        document.getElementById("linkWa").href = waClean ? `https://wa.me/${waClean}` : "#";
+        document.getElementById("linkTt").href = normalizeUrl(profile.tiktok) || "#";
+        document.getElementById("linkFb").href = normalizeUrl(profile.facebook) || "#";
+        document.getElementById("linkIg").href = normalizeUrl(profile.instagram) || "#";
+        document.getElementById("linkMap").href = loc ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc)}` : "https://www.google.com/maps";
+      }
+
+      function renderProfile() {
+        const initial = (profile.name || "P")[0].toUpperCase();
+        document.getElementById("topAvatar").textContent = initial;
+        document.getElementById("topName").textContent = (profile.name || t("profile")).split(" ")[0];
+        document.getElementById("profileAvatar").textContent = initial;
+        document.getElementById("displayFullName").textContent = profile.name || "Utilisateur Pulse 15";
+        document.getElementById("displayHandle").textContent = normalizeHandle(profile.handle);
+        document.getElementById("displayBio").textContent = profile.bio || "";
+
+        const totalLikes = posts.reduce((sum, p) => sum + (Number(p.likes) || 0), 0);
+        document.getElementById("statPosts").textContent = String(posts.length);
+        document.getElementById("statFriends").textContent = String(friends.length);
+        document.getElementById("statLikes").textContent = String(totalLikes);
+
+        fields.forEach(k => {
+          const el = document.getElementById("pf_" + k);
+          if (el && document.activeElement !== el) el.value = profile[k] || "";
+        });
+
+        updateLinks();
+      }
+
+      async function shareText(text) {
+        if (navigator.share) {
+          try { await navigator.share({ title: "Pulse 15", text }); return; } catch {}
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(t("copied"));
+        } catch {
+          showToast(text);
+        }
+      }
+
+      function bindEvents() {
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.addEventListener("click", () => switchView(btn.dataset.view));
+        });
+        document.getElementById("topProfileBtn").addEventListener("click", () => switchView("profile"));
+
+        langSelect.value = langMode;
+        langSelect.addEventListener("change", () => {
+          langMode = langSelect.value;
+          localStorage.setItem("p15_lang_mode", langMode);
+          applyLang();
+          showToast(t("saved"));
+        });
+
+        document.getElementById("openCamBtn").addEventListener("click", startCamera);
+        document.getElementById("switchCamBtn").addEventListener("click", () => {
+          facingMode = facingMode === "environment" ? "user" : "environment";
+          startCamera();
+        });
+
+        snapPhotoBtn.addEventListener("click", () => {
+          if (!camStream) return;
+          const canvas = document.getElementById("snapCanvas");
+          canvas.width = cameraPreview.videoWidth || 640;
+          canvas.height = cameraPreview.videoHeight || 480;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(cameraPreview, 0, 0, canvas.width, canvas.height);
+          setPreviewMedia({ type: "image", src: canvas.toDataURL("image/jpeg", 0.85) });
+          showToast("Photo prise");
+        });
+
+        recVideoBtn.addEventListener("click", () => {
+          if (!camStream) return;
+          if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+            return;
+          }
+          recordedChunks = [];
+          try {
+            mediaRecorder = new MediaRecorder(camStream);
+          } catch {
+            showToast("Enregistrement non supporté");
+            return;
+          }
+          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size) recordedChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: "video/webm" });
+            const reader = new FileReader();
+            reader.onload = () => setPreviewMedia({ type: "video", src: String(reader.result || "") });
+            reader.readAsDataURL(blob);
+            recVideoBtn.classList.remove("rec");
+            recVideoBtn.textContent = "Vidéo";
+          };
+          mediaRecorder.start();
+          recVideoBtn.classList.add("rec");
+          recVideoBtn.textContent = "Stop";
+        });
+
+        viewHome.addEventListener("click", async e => {
+          const btn = e.target.closest("[data-action]");
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const post = posts.find(p => p.id === id);
+          if (!post) return;
+
+          if (btn.dataset.action === "like") {
+            post.liked = !post.liked;
+            post.likes = Math.max(0, (Number(post.likes) || 0) + (post.liked ? 1 : -1));
+            safeWrite("p15_posts_v2", posts);
+            renderFeed();
+            renderProfile();
+          } else if (btn.dataset.action === "comment") {
+            currentPostId = id;
+            renderComments();
+            drawerEl.classList.add("open");
+          } else if (btn.dataset.action === "share") {
+            shareText(`${post.author}: ${post.caption || "Pulse 15"}`);
+          } else if (btn.dataset.action === "translate") {
+            const box = document.getElementById("tr-" + id);
+            if (!box) return;
+            box.style.display = "block";
+            box.textContent = "...";
+            box.textContent = await translateText(post.caption || "", activeLang);
+          }
+        });
+
+        document.getElementById("closeDrawerBtn").addEventListener("click", () => drawerEl.classList.remove("open"));
+        drawerEl.addEventListener("click", e => { if (e.target === drawerEl) drawerEl.classList.remove("open"); });
+
+        document.getElementById("addCommentBtn").addEventListener("click", () => {
+          const input = document.getElementById("commentInput");
+          const text = input.value.trim();
+          const post = posts.find(p => p.id === currentPostId);
+          if (!text || !post) return;
+          post.comments = post.comments || [];
+          post.comments.push({ id: "c_" + Date.now(), author: normalizeHandle(profile.handle), text });
+          safeWrite("p15_posts_v2", posts);
+          input.value = "";
+          renderComments();
+          renderFeed();
+        });
+
+        document.getElementById("addFriendBtn").addEventListener("click", () => {
+          const input = document.getElementById("friendInput");
+          const raw = input.value.trim();
+          if (!raw) return;
+          friends.unshift({ name: raw.replace(/^@/, ""), handle: normalizeHandle(raw) });
+          safeWrite("p15_friends", friends);
+          input.value = "";
+          renderFriends();
+          renderProfile();
+          showToast(t("saved"));
+        });
+
+        document.getElementById("friendsList").addEventListener("click", e => {
+          const btn = e.target.closest("[data-remove-friend]");
+          if (!btn) return;
+          friends.splice(Number(btn.dataset.removeFriend), 1);
+          safeWrite("p15_friends", friends);
+          renderFriends();
+          renderProfile();
+        });
+
+        const mediaFile = document.getElementById("mediaFile");
+        mediaFile.addEventListener("change", () => {
+          const file = mediaFile.files && mediaFile.files[0];
+          selectedMedia = null;
+          mediaPreview.innerHTML = "";
+          if (!file) return;
+          const isVideo = file.type.startsWith("video/");
+          const reader = new FileReader();
+          reader.onload = () => setPreviewMedia({ type: isVideo ? "video" : "image", src: String(reader.result || "") });
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById("publishBtn").addEventListener("click", () => {
+          const caption = document.getElementById("mediaCaption").value.trim();
+          if (!selectedMedia && !caption) return;
+
+          const newPost = {
+            id: "p_" + Date.now(),
+            type: selectedMedia ? selectedMedia.type : "feed",
+            badge: "NEW",
+            src: selectedMedia ? selectedMedia.src : "",
+            author: normalizeHandle(profile.handle),
+            caption: caption || "Pulse 15",
+            likes: 0,
+            liked: false,
+            comments: []
+          };
+
+          posts.unshift(newPost);
+          const persisted = safeWrite("p15_posts_v2", posts);
+          if (!persisted && newPost.type === "video") {
+            const slimPosts = posts.map(p => p.id === newPost.id ? Object.assign({}, p, { src: "" }) : p);
+            safeWrite("p15_posts_v2", slimPosts);
+          }
+
+          selectedMedia = null;
+          mediaFile.value = "";
+          document.getElementById("mediaCaption").value = "";
+          mediaPreview.innerHTML = "";
+          stopCamera();
+
+          renderFeed();
+          renderProfile();
+          switchView("home");
+          showToast(t("saved"));
+        });
+
+        document.getElementById("sendMsgBtn").addEventListener("click", () => {
+          const toInput = document.getElementById("msgTo");
+          const textInput = document.getElementById("msgText");
+          const text = textInput.value.trim();
+          if (!text) return;
+          messages.push({ id: "m_" + Date.now(), from: normalizeHandle(toInput.value.trim() || profile.handle), text });
+          safeWrite("p15_messages", messages);
+          textInput.value = "";
+          renderMessages();
+          showToast(t("saved"));
+        });
+
+        document.getElementById("saveProfileBtn").addEventListener("click", () => {
+          fields.forEach(k => {
+            const el = document.getElementById("pf_" + k);
+            if (el) profile[k] = el.value.trim();
+          });
+          profile.handle = normalizeHandle(profile.handle);
+          safeWrite("p15_profile", profile);
+          renderProfile();
+          applyLang();
+          document.getElementById("profileStatus").textContent = t("saved");
+          showToast(t("saved"));
+        });
+
+        document.getElementById("shareProfileBtn").addEventListener("click", () => {
+          shareText(`${profile.name} (${normalizeHandle(profile.handle)}) - ${profile.bio || "Pulse 15"}`);
+        });
+
+        document.getElementById("gpsBtn").addEventListener("click", () => {
+          if (!navigator.geolocation) { showToast("GPS unavailable"); return; }
+          navigator.geolocation.getCurrentPosition(
+            pos => {
+              const coords = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+              document.getElementById("pf_location").value = coords;
+              profile.location = coords;
+              safeWrite("p15_profile", profile);
+              updateLinks();
+              showToast(t("saved"));
+            },
+            () => showToast("GPS error")
+          );
+        });
+
+        document.getElementById("shareLocBtn").addEventListener("click", () => {
+          const loc = document.getElementById("pf_location").value.trim() || profile.location;
+          if (!loc) return;
+          shareText(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc)}`);
+        });
+      }
+
+      bindEvents();
+      renderFriends();
+      renderMessages();
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
