@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PULSE15 — Snapshot v2 (FR + RTL + Sheets)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-512.png" />
+  <meta name="theme-color" content="#09090c" />
+  <style>
+    :root {
+      --bg-dark: #09090c;
+      --bg-light: #f6f7f9;
+      --card: #ffffff;
+      --text-dark: #ffffff;
+      --text-light: #111111;
+      --muted: #6c707a;
+      --accent: #fe2c55;
+      --teal: #18c4b8;
+      --border: #e6e8ec;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg-dark);
+      overflow: hidden;
+    }
+
+    .pager {
+      flex: 1;
+      display: flex;
+      width: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      touch-action: pan-x pan-y;
+      direction: ltr;
+    }
+    .pager::-webkit-scrollbar { display: none; }
+
+    .screen {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      position: relative;
+      overflow-y: auto;
+    }
+    .app[dir="rtl"] .screen { direction: rtl; }
+    .app[dir="ltr"] .screen { direction: ltr; }
+
+    .feed-screen { background: #09090c; overflow: hidden; }
+    .top-tabs {
+      position: absolute;
+      top: 12px;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 12px;
+    }
+    .top-tabs button {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.68);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+    .top-tabs button.active { color: #fff; border-bottom: 2px solid #fff; }
+    .live-pill {
+      background: var(--accent) !important;
+      color: #fff !important;
+      border-radius: 999px;
+      padding: 6px 11px !important;
+      font-size: 12px !important;
+      border-bottom: none !important;
+    }
+    .chip-row { position: absolute; top: 56px; inset-inline-start: 12px; z-index: 10; }
+    .chip {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+    .feed-canvas {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #232635, #09090c 72%);
+    }
+    .feed-placeholder { text-align: center; color: rgba(255,255,255,0.82); padding: 24px; line-height: 1.6; }
+    .action-rail {
+      position: absolute;
+      inset-inline-end: 10px;
+      bottom: 88px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .action-btn {
+      width: 56px;
+      min-height: 58px;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .action-btn.active { border-color: var(--accent); color: #ff8aa1; }
+    .action-btn span.icon { font-size: 24px; line-height: 1; }
+    .creator-meta {
+      position: absolute;
+      inset-inline-start: 12px;
+      inset-inline-end: 78px;
+      bottom: 18px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #2b2f3a;
+      color: #fff;
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .light-screen {
+      background: var(--bg-light);
+      color: var(--text-light);
+      padding: 16px 14px 86px;
+    }
+    .section-title { font-size: 20px; font-weight: 800; margin: 0 0 14px; }
+    .card-group {
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .list-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #f0f1f4;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-light);
+      font-size: 15px;
+      text-align: start;
+      cursor: pointer;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .row-left { display: flex; align-items: center; gap: 10px; }
+    .row-meta { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+
+    .friend-card {
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+    .pill-btn {
+      background: var(--text-light);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .camera-screen {
+      background: #141210;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+    .cam-top { display: flex; justify-content: space-between; align-items: center; }
+    .sound-pill {
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 600;
+    }
+    .cam-tools { position: absolute; inset-inline-end: 12px; top: 76px; display: flex; flex-direction: column; gap: 12px; }
+    .cam-tool {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .cam-bottom { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-bottom: 68px; }
+    .modes { display: flex; gap: 12px; font-size: 13px; font-weight: 700; }
+    .modes .active { background: #fff; color: #000; padding: 4px 10px; border-radius: 999px; }
+    .shutter {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    .shutter.recording { border-radius: 18px; }
+
+    .stories-row {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .story { text-align: center; min-width: 72px; font-size: 12px; }
+    .story-ring {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(45deg, var(--accent), #ff9900);
+      margin: 0 auto 6px;
+    }
+    .story-ring > div {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #222;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .profile-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .profile-name { font-size: 22px; font-weight: 800; margin: 0; }
+    .profile-handle { color: var(--muted); font-size: 14px; }
+    .stats { display: flex; gap: 22px; margin: 12px 0; }
+    .stats strong { display: block; font-size: 17px; }
+    .stats span { color: var(--muted); font-size: 13px; }
+    .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .btn-outline {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-light);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .grid-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .grid-tabs button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 6px 2px;
+      cursor: pointer;
+    }
+    .grid-tabs button.active { color: var(--text-light); border-bottom: 2px solid var(--text-light); }
+    .video-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .video-tile {
+      aspect-ratio: 3 / 4;
+      background: #1d2028;
+      color: #fff;
+      display: flex;
+      align-items: flex-end;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+
+    .bottom-nav {
+      height: 64px;
+      background: #09090c;
+      color: #fff;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: #fff; font-weight: 700; }
+    .plus-btn {
+      height: 38px;
+      margin: 0 10px;
+      border-radius: 10px;
+      border: none;
+      background: var(--teal);
+      color: #061414;
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.52);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-height: 84%;
+      background: var(--bg-light);
+      color: var(--text-light);
+      border-radius: 20px 20px 0 0;
+      padding: 14px 16px 24px;
+      overflow-y: auto;
+    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .sheet-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; }
+    .quick-item { min-width: 68px; text-align: center; font-size: 11px; }
+    .quick-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      margin: 0 auto 5px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      background: #e9ecf1;
+      color: #111;
+    }
+    .share-apps { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .app-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .speed-group { display: flex; gap: 6px; }
+    .speed-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .speed-btn.active { background: #111; color: #fff; }
+    .wallet-hero {
+      background: linear-gradient(135deg, #ffe3ec, #e4f3ff);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+    .wallet-balance { font-size: 30px; font-weight: 900; margin: 6px 0; }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .service-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .toast {
+      position: absolute;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17,17,17,0.92);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 60;
+      display: none;
+      white-space: nowrap;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot" dir="ltr">
+    <div class="toast" id="toast"></div>
+
+    <main class="pager" id="pager">
+      <section class="screen feed-screen" data-index="0">
+        <div class="top-tabs">
+          <button type="button" data-feed="communaute" data-i18n="community">Communauté</button>
+          <button type="button" data-feed="suivis" data-i18n="following">Suivis</button>
+          <button type="button" class="active" data-feed="pour-toi" data-i18n="forYou">Pour toi</button>
+          <button type="button" class="live-pill" id="liveBtn">● LIVE</button>
+        </div>
+        <div class="chip-row"><span class="chip" data-i18n="all">Tout</span></div>
+        <div class="feed-canvas">
+          <div class="feed-placeholder" id="feedLabel">
+            <strong id="feedTitle">Pour toi</strong> · <span id="speedBadge">1.0x</span><br />
+            <span data-i18n="swipeHint">Glisse à gauche ou à droite pour changer d'écran</span>
+          </div>
+        </div>
+        <div class="action-rail">
+          <button type="button" class="action-btn" id="likeBtn"><span class="icon">♥</span><span id="likeCount">0</span></button>
+          <button type="button" class="action-btn" id="commentBtn"><span class="icon">💬</span><span id="commentCount">0</span></button>
+          <button type="button" class="action-btn" id="saveBtn"><span class="icon">🔖</span><span data-i18n="save">Enreg.</span></button>
+          <button type="button" class="action-btn" id="shareBtn"><span class="icon">↪</span><span data-i18n="share">Partager</span></button>
+          <button type="button" class="action-btn" id="moreBtn"><span class="icon">•••</span><span data-i18n="more">Plus</span></button>
+        </div>
+        <div class="creator-meta">
+          <div class="avatar">BR</div>
+          <div>
+            <div style="font-weight:700;">@badre_raz</div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.82);" data-i18n="caption">Description de la publication</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen light-screen" data-index="1">
+        <h2 class="section-title" data-i18n="friends">Amis</h2>
+        <div class="friend-card"><div><strong>Youssef Safawi</strong><br><small style="color:var(--muted);">@bidro565</small></div><button type="button" class="pill-btn" data-i18n="followingBtn">Suivi</button></div>
+        <div class="friend-card"><div><strong>N Michele</strong><br><small style="color:var(--muted);">Actif maintenant</small></div><button type="button" class="pill-btn" data-i18n="messageBtn">Message</button></div>
+      </section>
+
+      <section class="screen camera-screen" data-index="2">
+        <div class="cam-top">
+          <button type="button" class="cam-tool" id="closeCam">✕</button>
+          <div class="sound-pill">♪ <span data-i18n="addSound">Ajouter un son</span></div>
+          <button type="button" class="cam-tool">↻</button>
+        </div>
+        <div class="cam-tools">
+          <button type="button" class="cam-tool">✦</button>
+          <button type="button" class="cam-tool">⏱</button>
+          <button type="button" class="cam-tool">⊞</button>
+          <button type="button" class="cam-tool">1x</button>
+        </div>
+        <div class="cam-bottom">
+          <div class="modes"><span>10 min</span><span class="active">60 s</span><span>15 s</span><span>PHOTO</span><span>TEXTE</span></div>
+          <button type="button" class="shutter" id="shutterBtn" aria-label="Record"></button>
+          <div class="modes"><span>LIVE</span><span class="active">CAMÉRA</span><span>CRÉER</span></div>
+        </div>
+      </section>
+
+      <section class="screen light-screen" data-index="3">
+        <h2 class="section-title" data-i18n="messages">Messages</h2>
+        <div class="stories-row">
+          <div class="story"><div class="story-ring"><div>+</div></div><span data-i18n="create">Créer</span></div>
+          <div class="story"><div class="story-ring"><div>FR</div></div>France 20…</div>
+          <div class="story"><div class="story-ring"><div>MA</div></div>Français…</div>
+        </div>
+        <div class="card-group">
+          <div class="list-row"><div class="row-left"><div class="avatar">⚡</div><div><strong>Activité et nouveaux abonnés</strong><br><small style="color:var(--muted);">Ont consulté votre profil</small></div></div><span class="badge">1</span></div>
+          <div class="list-row"><div class="row-left"><div class="avatar">YS</div><div><strong>Youssef</strong><br><small style="color:var(--muted);">A ajouté une réaction · 1 h</small></div></div><span class="badge">1</span></div>
+          <div class="list-row"><div class="row-left"><div class="avatar">NM</div><div><strong>N Michele</strong><br><small style="color:var(--muted);">Actif maintenant</small></div></div><span>📷</span></div>
+          <div class="list-row"><div class="row-left"><div class="avatar">✉</div><div><strong>Demandes de messages</strong><br><small style="color:var(--muted);">Les demandes apparaissent ici</small></div></div><span class="badge">●</span></div>
+        </div>
+      </section>
+
+      <section class="screen light-screen" data-index="4">
+        <div class="profile-top">
+          <div>
+            <h2 class="profile-name">Youssef Safawi ▾</h2>
+            <div class="profile-handle">@bidro565</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-outline" id="openWalletBtn" data-i18n="wallet">Portefeuille</button>
+            <button type="button" class="btn-outline" id="openSettingsBtn">☰</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div><strong>743</strong><span data-i18n="followingStat">Abonnements</span></div>
+          <div><strong>49</strong><span data-i18n="followersStat">Abonnés</span></div>
+          <div><strong>5</strong><span data-i18n="likesStat">J'aime</span></div>
+        </div>
+        <div class="profile-actions">
+          <button type="button" class="btn-outline" data-i18n="addBio">+ Ajouter une bio</button>
+          <button type="button" class="btn-outline" id="openSettingsBtn2" data-i18n="settings">Paramètres</button>
+        </div>
+        <div class="grid-tabs" id="profileTabs">
+          <button type="button" class="active" data-tab="videos" data-i18n="tabVideos">Vidéos</button>
+          <button type="button" data-tab="private" data-i18n="tabPrivate">Privé</button>
+          <button type="button" data-tab="reposts" data-i18n="tabReposts">Reposts</button>
+          <button type="button" data-tab="saved" data-i18n="tabSaved">Favoris</button>
+          <button type="button" data-tab="liked" data-i18n="tabLiked">J'aime</button>
+        </div>
+        <div class="video-grid" id="profileGrid">
+          <div class="video-tile">▶ 33</div>
+          <div class="video-tile">▶ 18</div>
+          <div class="video-tile">▶ 104</div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-go="0"><span>⌂</span><span data-i18n="navHome">Accueil</span></button>
+      <button type="button" class="nav-btn" data-go="1"><span>👥</span><span data-i18n="friends">Amis</span></button>
+      <button type="button" class="plus-btn" data-go="2" aria-label="Create">+</button>
+      <button type="button" class="nav-btn" data-go="3"><span>💬</span><span data-i18n="messages">Messages</span></button>
+      <button type="button" class="nav-btn" data-go="4"><span>👤</span><span data-i18n="profile">Profil</span></button>
+    </nav>
+
+    <div class="backdrop" id="shareBackdrop">
+      <div class="sheet">
+        <div class="sheet-head"><strong data-i18n="shareTitle">Partager avec</strong><button type="button" class="btn-outline" id="closeShare">✕</button></div>
+        <div class="sheet-row">
+          <div class="quick-item"><div class="quick-circle">↻</div><span data-i18n="repost">Republier</span></div>
+          <div class="quick-item"><div class="quick-circle">+</div><span data-i18n="story">Story</span></div>
+          <div class="quick-item"><div class="quick-circle">YS</div>youssef</div>
+          <div class="quick-item"><div class="quick-circle">NM</div>N michele</div>
+          <div class="quick-item"><div class="quick-circle">MZ</div>Mr.ZahiiR</div>
+        </div>
+        <div class="card-group" style="padding:12px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;" data-i18n="shareWith">Partager avec</div>
+          <div class="share-apps">
+            <button type="button" class="app-pill" data-toast="WhatsApp">WhatsApp</button>
+            <button type="button" class="app-pill" data-toast="Telegram">Telegram</button>
+            <button type="button" class="app-pill" id="copyLinkBtn" data-i18n="copyLink">Copier le lien</button>
+          </div>
+        </div>
+        <div class="card-group">
+          <button type="button" class="list-row" data-toast="Pas intéressé(e)"><span data-i18n="notInterested">Pas intéressé(e)</span><span>›</span></button>
+          <button type="button" class="list-row" data-toast="Signalement envoyé"><span data-i18n="report">Signaler</span><span>›</span></button>
+          <div class="list-row">
+            <span data-i18n="speed">Vitesse</span>
+            <div class="speed-group">
+              <button type="button" class="speed-btn" data-speed="0.5x">0.5x</button>
+              <button type="button" class="speed-btn active" data-speed="1.0x">1.0x</button>
+              <button type="button" class="speed-btn" data-speed="1.5x">1.5x</button>
+              <button type="button" class="speed-btn" data-speed="2.0x">2.0x</button>
+            </div>
+          </div>
+          <button type="button" class="list-row" id="autoScrollToggle"><span data-i18n="autoScroll">Défilement automatique</span><span id="autoScrollState">OFF</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="backdrop" id="walletBackdrop">
+      <div class="sheet">
+        <div class="sheet-head"><strong data-i18n="wallet">Portefeuille</strong><button type="button" class="btn-outline" id="closeWallet">✕</button></div>
+        <div class="wallet-hero">
+          <div style="font-size:13px;color:var(--muted);">Solde estimé USD</div>
+          <div class="wallet-balance">0,00 $</div>
+          <div style="font-size:13px;">Pièces : <strong>0</strong></div>
+        </div>
+        <div class="card-group">
+          <div class="list-row"><strong>Transactions</strong><span class="row-meta">Tout voir ›</span></div>
+        </div>
+        <div class="services-grid">
+          <div class="service-box">Récompenses LIVE</div>
+          <div class="service-box">Monétisation</div>
+          <div class="service-box">Campagnes</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="backdrop" id="settingsBackdrop">
+      <div class="sheet">
+        <div class="sheet-head"><strong data-i18n="settingsTitle">Paramètres et confidentialité</strong><button type="button" class="btn-outline" id="closeSettings">✕</button></div>
+        <div class="card-group">
+          <div class="list-row">
+            <span data-i18n="language">Langue / اللغة</span>
+            <select id="langSelect" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);">
+              <option value="fr">Français</option>
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
+              <option value="it">Italiano</option>
+            </select>
+          </div>
+          <div class="list-row"><span data-i18n="managePosts">Gérer les publications</span><span>›</span></div>
+          <div class="list-row"><span data-i18n="notifications">Notifications</span><span>›</span></div>
+          <div class="list-row"><span data-i18n="screenTime">Temps d'écran et bien-être</span><span>›</span></div>
+        </div>
+        <div class="card-group">
+          <div class="list-row"><span data-i18n="privateAccount">Compte privé</span><span>›</span></div>
+          <div class="list-row"><span data-i18n="comments">Commentaires</span><span>›</span></div>
+          <div class="list-row"><span data-i18n="downloads">Téléchargements</span><span class="row-meta">Activé ›</span></div>
+          <div class="list-row"><span data-i18n="likedVideos">Vidéos aimées</span><span class="row-meta">Toi uniquement ›</span></div>
+        </div>
+        <div class="card-group">
+          <div class="list-row"><span data-i18n="freeSpace">Libérer de l'espace</span><span>›</span></div>
+          <div class="list-row"><span data-i18n="helpCenter">Centre d'aide</span><span>›</span></div>
+          <div class="list-row"><span data-i18n="switchAccount">Changer de compte</span><span>›</span></div>
+          <div class="list-row" style="color:var(--accent);"><span data-i18n="logout">Se déconnecter</span><span>›</span></div>
+        </div>
+        <div style="text-align:center;color:var(--muted);font-size:12px;">v48.3.3</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pulse15_state_v2';
+    const defaultState = {
+      lang: 'fr',
+      likes: 0,
+      comments: 0,
+      saved: false,
+      speed: '1.0x',
+      autoScroll: false
+    };
+
+    function loadState() {
+      try {
+        return { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+    const state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    const i18n = {
+      fr: {
+        community: 'Communauté', following: 'Suivis', forYou: 'Pour toi', all: 'Tout',
+        swipeHint: "Glisse à gauche ou à droite pour changer d'écran",
+        save: 'Enreg.', share: 'Partager', more: 'Plus', caption: 'Description de la publication',
+        friends: 'Amis', followingBtn: 'Suivi', messageBtn: 'Message', addSound: 'Ajouter un son',
+        messages: 'Messages', create: 'Créer', wallet: 'Portefeuille', followingStat: 'Abonnements',
+        followersStat: 'Abonnés', likesStat: "J'aime", addBio: '+ Ajouter une bio', settings: 'Paramètres',
+        tabVideos: 'Vidéos', tabPrivate: 'Privé', tabReposts: 'Reposts', tabSaved: 'Favoris', tabLiked: "J'aime",
+        navHome: 'Accueil', profile: 'Profil', shareTitle: 'Partager avec', repost: 'Republier', story: 'Story',
+        shareWith: 'Partager avec', copyLink: 'Copier le lien', notInterested: 'Pas intéressé(e)',
+        report: 'Signaler', speed: 'Vitesse', autoScroll: 'Défilement automatique',
+        settingsTitle: 'Paramètres et confidentialité', language: 'Langue / اللغة',
+        managePosts: 'Gérer les publications', notifications: 'Notifications', screenTime: "Temps d'écran et bien-être",
+        privateAccount: 'Compte privé', comments: 'Commentaires', downloads: 'Téléchargements',
+        likedVideos: 'Vidéos aimées', freeSpace: "Libérer de l'espace", helpCenter: "Centre d'aide",
+        switchAccount: 'Changer de compte', logout: 'Se déconnecter'
+      },
+      ar: {
+        community: 'المجتمع', following: 'المتابَعون', forYou: 'لك', all: 'الكل',
+        swipeHint: 'اسحب يميناً أو يساراً للتنقل بين الشاشات',
+        save: 'حفظ', share: 'مشاركة', more: 'المزيد', caption: 'وصف المنشور',
+        friends: 'الأصدقاء', followingBtn: 'متابَع', messageBtn: 'رسالة', addSound: 'إضافة صوت',
+        messages: 'الرسائل', create: 'إنشاء', wallet: 'المحفظة', followingStat: 'أتابعهم',
+        followersStat: 'المتابعون', likesStat: 'الإعجابات', addBio: '+ إضافة نبذة', settings: 'الإعدادات',
+        tabVideos: 'الفيديوهات', tabPrivate: 'خاص', tabReposts: 'إعادة نشر', tabSaved: 'المحفوظات', tabLiked: 'الإعجابات',
+        navHome: 'الرئيسية', profile: 'الملف', shareTitle: 'مشاركة مع', repost: 'إعادة نشر', story: 'قصة',
+        shareWith: 'مشاركة عبر', copyLink: 'نسخ الرابط', notInterested: 'غير مهتم',
+        report: 'إبلاغ', speed: 'السرعة', autoScroll: 'التمرير التلقائي',
+        settingsTitle: 'الإعدادات والخصوصية', language: 'اللغة / Langue',
+        managePosts: 'إدارة المنشورات', notifications: 'الإشعارات', screenTime: 'وقت الشاشة والرفاهية',
+        privateAccount: 'حساب خاص', comments: 'التعليقات', downloads: 'التنزيلات',
+        likedVideos: 'الفيديوهات المعجب بها', freeSpace: 'تحرير المساحة', helpCenter: 'مركز المساعدة',
+        switchAccount: 'تبديل الحساب', logout: 'تسجيل الخروج'
+      },
+      en: {
+        community: 'Community', following: 'Following', forYou: 'For You', all: 'All',
+        swipeHint: 'Swipe left or right to switch screens',
+        save: 'Save', share: 'Share', more: 'More', caption: 'Post description',
+        friends: 'Friends', followingBtn: 'Following', messageBtn: 'Message', addSound: 'Add sound',
+        messages: 'Messages', create: 'Create', wallet: 'Wallet', followingStat: 'Following',
+        followersStat: 'Followers', likesStat: 'Likes', addBio: '+ Add bio', settings: 'Settings',
+        tabVideos: 'Videos', tabPrivate: 'Private', tabReposts: 'Reposts', tabSaved: 'Favorites', tabLiked: 'Liked',
+        navHome: 'Home', profile: 'Profile', shareTitle: 'Share with', repost: 'Repost', story: 'Story',
+        shareWith: 'Share with', copyLink: 'Copy link', notInterested: 'Not interested',
+        report: 'Report', speed: 'Speed', autoScroll: 'Auto scroll',
+        settingsTitle: 'Settings and privacy', language: 'Language / اللغة',
+        managePosts: 'Manage posts', notifications: 'Notifications', screenTime: 'Screen time',
+        privateAccount: 'Private account', comments: 'Comments', downloads: 'Downloads',
+        likedVideos: 'Liked videos', freeSpace: 'Free up space', helpCenter: 'Help Center',
+        switchAccount: 'Switch account', logout: 'Log out'
+      },
+      it: {
+        community: 'Community', following: 'Seguiti', forYou: 'Per te', all: 'Tutto',
+        swipeHint: 'Scorri a sinistra o a destra per cambiare schermata',
+        save: 'Salva', share: 'Condividi', more: 'Altro', caption: 'Descrizione del post',
+        friends: 'Amici', followingBtn: 'Seguito', messageBtn: 'Messaggio', addSound: 'Aggiungi suono',
+        messages: 'Messaggi', create: 'Crea', wallet: 'Portafoglio', followingStat: 'Seguiti',
+        followersStat: 'Follower', likesStat: 'Mi piace', addBio: '+ Aggiungi bio', settings: 'Impostazioni',
+        tabVideos: 'Video', tabPrivate: 'Privato', tabReposts: 'Repost', tabSaved: 'Preferiti', tabLiked: 'Piaciuti',
+        navHome: 'Home', profile: 'Profilo', shareTitle: 'Condividi con', repost: 'Ripubblica', story: 'Storia',
+        shareWith: 'Condividi con', copyLink: 'Copia link', notInterested: 'Non mi interessa',
+        report: 'Segnala', speed: 'Velocità', autoScroll: 'Scorrimento automatico',
+        settingsTitle: 'Impostazioni e privacy', language: 'Lingua / اللغة',
+        managePosts: 'Gestisci post', notifications: 'Notifiche', screenTime: 'Tempo di utilizzo',
+        privateAccount: 'Account privato', comments: 'Commenti', downloads: 'Download',
+        likedVideos: 'Video piaciuti', freeSpace: 'Libera spazio', helpCenter: 'Centro assistenza',
+        switchAccount: 'Cambia account', logout: 'Esci'
+      }
+    };
+
+    const appRoot = document.getElementById('appRoot');
+    const langSelect = document.getElementById('langSelect');
+    function applyLang(lang) {
+      state.lang = i18n[lang] ? lang : 'fr';
+      const dict = i18n[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      appRoot.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      langSelect.value = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      saveState();
+    }
+    langSelect.addEventListener('change', (e) => applyLang(e.target.value));
+
+    const pager = document.getElementById('pager');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    function goToScreen(index) {
+      pager.scrollTo({ left: index * pager.clientWidth, behavior: 'smooth' });
+      navBtns.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.go) === index));
+    }
+    navBtns.forEach((btn) => btn.addEventListener('click', () => goToScreen(Number(btn.dataset.go))));
+    document.querySelector('.plus-btn').addEventListener('click', () => goToScreen(2));
+    document.getElementById('closeCam').addEventListener('click', () => goToScreen(0));
+    pager.addEventListener('scroll', () => {
+      if (!pager.clientWidth) return;
+      const idx = Math.round(Math.abs(pager.scrollLeft) / pager.clientWidth);
+      navBtns.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.go) === idx));
+    });
+
+    const feedTitle = document.getElementById('feedTitle');
+    document.querySelectorAll('.top-tabs button[data-feed]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.top-tabs button[data-feed]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        feedTitle.textContent = btn.textContent;
+      });
+    });
+
+    const likeBtn = document.getElementById('likeBtn');
+    const commentBtn = document.getElementById('commentBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    function syncCounters() {
+      document.getElementById('likeCount').textContent = state.likes;
+      document.getElementById('commentCount').textContent = state.comments;
+      saveBtn.classList.toggle('active', state.saved);
+    }
+    likeBtn.addEventListener('click', () => { state.likes += 1; syncCounters(); saveState(); });
+    commentBtn.addEventListener('click', () => { state.comments += 1; syncCounters(); saveState(); });
+    saveBtn.addEventListener('click', () => { state.saved = !state.saved; syncCounters(); saveState(); });
+    document.getElementById('shutterBtn').addEventListener('click', (e) => e.currentTarget.classList.toggle('recording'));
+
+    const shareBackdrop = document.getElementById('shareBackdrop');
+    const walletBackdrop = document.getElementById('walletBackdrop');
+    const settingsBackdrop = document.getElementById('settingsBackdrop');
+
+    document.getElementById('shareBtn').addEventListener('click', () => shareBackdrop.classList.add('open'));
+    document.getElementById('moreBtn').addEventListener('click', () => shareBackdrop.classList.add('open'));
+    document.getElementById('closeShare').addEventListener('click', () => shareBackdrop.classList.remove('open'));
+    document.getElementById('openWalletBtn').addEventListener('click', () => walletBackdrop.classList.add('open'));
+    document.getElementById('closeWallet').addEventListener('click', () => walletBackdrop.classList.remove('open'));
+    ['openSettingsBtn', 'openSettingsBtn2'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => settingsBackdrop.classList.add('open'));
+    });
+    document.getElementById('closeSettings').addEventListener('click', () => settingsBackdrop.classList.remove('open'));
+
+    [shareBackdrop, walletBackdrop, settingsBackdrop].forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    const toast = document.getElementById('toast');
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+    document.querySelectorAll('[data-toast]').forEach((el) => {
+      el.addEventListener('click', () => showToast(el.dataset.toast));
+    });
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(location.href).catch(() => {});
+      showToast(i18n[state.lang]?.copyLink || 'Lien copié');
+    });
+
+    const speedBadge = document.getElementById('speedBadge');
+    function applySpeed(val) {
+      state.speed = val;
+      speedBadge.textContent = val;
+      document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('active', b.dataset.speed === val));
+      saveState();
+    }
+    document.querySelectorAll('.speed-btn').forEach((btn) => btn.addEventListener('click', () => applySpeed(btn.dataset.speed)));
+
+    const autoScrollState = document.getElementById('autoScrollState');
+    function syncAutoScroll() {
+      autoScrollState.textContent = state.autoScroll ? 'ON' : 'OFF';
+    }
+    document.getElementById('autoScrollToggle').addEventListener('click', () => {
+      state.autoScroll = !state.autoScroll;
+      syncAutoScroll();
+      saveState();
+      showToast(`Défilement automatique ${state.autoScroll ? 'ON' : 'OFF'}`);
+    });
+
+    const tabSets = {
+      videos: ['▶ 33', '▶ 18', '▶ 104'],
+      private: ['🔒 12', '🔒 4'],
+      reposts: ['↻ 9', '↻ 21'],
+      saved: ['🔖 64', '🔖 15'],
+      liked: ['♥ 210', '♥ 88', '♥ 19']
+    };
+    const profileGrid = document.getElementById('profileGrid');
+    document.querySelectorAll('#profileTabs button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#profileTabs button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        profileGrid.innerHTML = (tabSets[btn.dataset.tab] || []).map((x) => `<div class="video-tile">${x}</div>`).join('');
+      });
+    });
+
+    applyLang(state.lang);
+    syncCounters();
+    applySpeed(state.speed);
+    syncAutoScroll();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
