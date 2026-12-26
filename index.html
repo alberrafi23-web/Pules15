@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pulse 15</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-512.png" />
+  <meta name="theme-color" content="#090d16" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-grad: #13203d;
+      --card: #111827;
+      --card-2: #1a2438;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.08);
+      --ring-bg: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-grad) 0%, var(--bg) 55%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: #052e16;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      white-space: nowrap;
+    }
+
+    .badge.offline {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    /* Modes */
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--card-2);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Timer Ring */
+    .timer-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 14px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--ring-bg);
+      stroke-width: 10;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+    }
+
+    .timer-content {
+      position: relative;
+      text-align: center;
+    }
+
+    .timer-text {
+      font-size: 3.1rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .timer-status {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Quick presets */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      color: #86efac;
+    }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+    }
+
+    .btn-primary.running {
+      background: var(--warn);
+      color: #451a03;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .stat-label {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Settings */
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .setting-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .custom-input {
+      width: 84px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .toggle {
+      width: 44px;
+      height: 24px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* History */
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .history-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 14px 0;
+    }
+
+    .link-btn {
+      background: transparent;
+      border: 0;
+      color: #fca5a5;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 4px 6px 0;
+    }
+
+    .footer a {
+      color: #93c5fd;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Header -->
+    <header class="card header">
+      <div class="brand">
+        <div class="logo">15</div>
+        <div>
+          <h1 class="title">Pulse 15</h1>
+          <p class="subtitle">تنظيم الوقت والجولات بسرعة</p>
+        </div>
+      </div>
+      <span class="badge" id="netBadge">متصل</span>
+    </header>
+
+    <!-- Mode Switcher -->
+    <div class="modes" role="tablist">
+      <button type="button" class="mode-btn active" data-mode="focus">تركيز (15د)</button>
+      <button type="button" class="mode-btn" data-mode="short">استراحة (3د)</button>
+      <button type="button" class="mode-btn" data-mode="pulse">نبضة (15ث)</button>
+    </div>
+
+    <!-- Main Timer -->
+    <section class="card timer-section">
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+          <circle class="ring-bg" cx="110" cy="110" r="98"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="98"></circle>
+        </svg>
+        <div class="timer-content">
+          <div class="timer-text" id="timerDisplay">15:00</div>
+          <div class="timer-status" id="statusText">واجد للبدء</div>
+        </div>
+      </div>
+
+      <div class="presets">
+        <button type="button" class="preset-btn" data-seconds="15">15 ث</button>
+        <button type="button" class="preset-btn" data-seconds="60">1 د</button>
+        <button type="button" class="preset-btn" data-seconds="300">5 د</button>
+        <button type="button" class="preset-btn active" data-seconds="900">15 د</button>
+        <button type="button" class="preset-btn" data-seconds="1500">25 د</button>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn btn-primary" id="startBtn">ابدأ</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">إعادة</button>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-value" id="todayRounds">0</div>
+        <div class="stat-label">جولات اليوم</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="totalRounds">0</div>
+        <div class="stat-label">مجموع الجولات</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="totalMinutes">0</div>
+        <div class="stat-label">دقائق منجزة</div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="card">
+      <h2 class="section-title">إعدادات سريعة</h2>
+      <div class="setting-row">
+        <label for="soundToggle">صوت التنبيه عند الانتهاء</label>
+        <input type="checkbox" id="soundToggle" class="toggle" checked />
+      </div>
+      <div class="setting-row">
+        <label for="vibrateToggle">الاهتزاز (الهاتف)</label>
+        <input type="checkbox" id="vibrateToggle" class="toggle" checked />
+      </div>
+      <div class="setting-row">
+        <label for="customSecInput">مدة مخصصة (بالثواني)</label>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="number" id="customSecInput" class="custom-input" min="5" max="7200" value="900" />
+          <button type="button" class="preset-btn" id="applyCustomBtn">تطبيق</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="card">
+      <h2 class="section-title">
+        <span>سجل الجولات الأخيرة</span>
+        <button type="button" class="link-btn" id="clearHistoryBtn">مسح السجل</button>
+      </h2>
+      <ul class="history-list" id="historyList">
+        <li class="history-empty">باقي ما كاين حتى جولة مسجلة.</li>
+      </ul>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>Pulse 15 PWA</span>
+      <a href="./privacy.html">سياسة الخصوصية</a>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'pulse15_data_v1';
+    const RADIUS = 98;
+    const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+    const ringProgress = document.getElementById('ringProgress');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const statusText = document.getElementById('statusText');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const netBadge = document.getElementById('netBadge');
+    const todayRoundsEl = document.getElementById('todayRounds');
+    const totalRoundsEl = document.getElementById('totalRounds');
+    const totalMinutesEl = document.getElementById('totalMinutes');
+    const soundToggle = document.getElementById('soundToggle');
+    const vibrateToggle = document.getElementById('vibrateToggle');
+    const customSecInput = document.getElementById('customSecInput');
+    const applyCustomBtn = document.getElementById('applyCustomBtn');
+    const historyList = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const presetBtns = document.querySelectorAll('.preset-btn[data-seconds]');
+
+    ringProgress.style.strokeDasharray = `${CIRCUMFERENCE}`;
+    ringProgress.style.strokeDashoffset = '0';
+
+    const MODE_CONFIG = {
+      focus: { label: 'تركيز', seconds: 900, color: '#22c55e' },
+      short: { label: 'استراحة', seconds: 180, color: '#0ea5e9' },
+      pulse: { label: 'نبضة', seconds: 15, color: '#f59e0b' }
+    };
+
+    let currentMode = 'focus';
+    let duration = 900;
+    let remaining = 900;
+    let timerId = null;
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { history: [], sound: true, vibrate: true };
+        const parsed = JSON.parse(raw);
+        return {
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          sound: parsed.sound !== false,
+          vibrate: parsed.vibrate !== false
+        };
+      } catch {
+        return { history: [], sound: true, vibrate: true };
+      }
+    }
+
+    let state = loadData();
+    soundToggle.checked = state.sound;
+    vibrateToggle.checked = state.vibrate;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateRing() {
+      const progress = duration > 0 ? remaining / duration : 0;
+      const offset = CIRCUMFERENCE * (1 - progress);
+      ringProgress.style.strokeDashoffset = `${offset}`;
+      ringProgress.style.stroke = MODE_CONFIG[currentMode].color;
+    }
+
+    function renderTimer() {
+      timerDisplay.textContent = formatTime(remaining);
+      updateRing();
+    }
+
+    function renderStatsAndHistory() {
+      const today = todayKey();
+      const todayCount = state.history.filter((item) => item.date === today).length;
+      const totalCount = state.history.length;
+      const totalSec = state.history.reduce((sum, item) => sum + (item.seconds || 0), 0);
+
+      todayRoundsEl.textContent = String(todayCount);
+      totalRoundsEl.textContent = String(totalCount);
+      totalMinutesEl.textContent = String(Math.round(totalSec / 60));
+
+      if (state.history.length === 0) {
+        historyList.innerHTML = '<li class="history-empty">باقي ما كاين حتى جولة مسجلة.</li>';
+        return;
+      }
+
+      historyList.innerHTML = state.history
+        .slice(0, 15)
+        .map((item) => {
+          const timeLabel = item.seconds >= 60 ? `${Math.round(item.seconds / 60)} د` : `${item.seconds} ث`;
+          return `
+            <li class="history-item">
+              <span><strong>${item.label}</strong> (${timeLabel})</span>
+              <span style="color:#94a3b8">${item.time}</span>
+            </li>
+          `;
+        })
+        .join('');
+    }
+
+    function playBeep() {
+      if (!state.sound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => {
+          osc.stop();
+          ctx.close().catch(() => {});
+        }, 280);
+      } catch {}
+    }
+
+    function vibrateDevice() {
+      if (state.vibrate && 'vibrate' in navigator) {
+        navigator.vibrate([180, 80, 180]);
+      }
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      startBtn.textContent = 'ابدأ';
+      startBtn.classList.remove('running');
+    }
+
+    function setDuration(seconds) {
+      stopTimer();
+      duration = seconds;
+      remaining = seconds;
+      customSecInput.value = String(seconds);
+      presetBtns.forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.seconds) === seconds);
+      });
+      statusText.textContent = 'واجد للبدء';
+      renderTimer();
+    }
+
+    function completeRound() {
+      stopTimer();
+      playBeep();
+      vibrateDevice();
+
+      const now = new Date();
+      state.history.unshift({
+        label: MODE_CONFIG[currentMode].label,
+        seconds: duration,
+        date: todayKey(),
+        time: now.toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' })
+      });
+      if (state.history.length > 100) {
+        state.history = state.history.slice(0, 100);
+      }
+      saveData();
+      renderStatsAndHistory();
+
+      statusText.textContent = 'كملت الجولة بنجاح!';
+      remaining = duration;
+      renderTimer();
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (timerId !== null) {
+        stopTimer();
+        statusText.textContent = 'متوقف مؤقتاً';
+        return;
+      }
+
+      if (remaining <= 0) {
+        remaining = duration;
+      }
+
+      statusText.textContent = 'جاري التشغيل...';
+      startBtn.textContent = 'إيقاف';
+      startBtn.classList.add('running');
+
+      timerId = setInterval(() => {
+        remaining -= 1;
+        renderTimer();
+        if (remaining <= 0) {
+          completeRound();
+        }
+      }, 1000);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      stopTimer();
+      remaining = duration;
+      statusText.textContent = 'واجد للبدء';
+      renderTimer();
+    });
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        if (!MODE_CONFIG[mode]) return;
+        currentMode = mode;
+        modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        setDuration(MODE_CONFIG[mode].seconds);
+      });
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const secs = Number(btn.dataset.seconds);
+        setDuration(secs);
+      });
+    });
+
+    applyCustomBtn.addEventListener('click', () => {
+      const val = Math.max(5, Math.min(7200, Number(customSecInput.value) || 900));
+      setDuration(val);
+    });
+
+    soundToggle.addEventListener('change', () => {
+      state.sound = soundToggle.checked;
+      saveData();
+    });
+
+    vibrateToggle.addEventListener('change', () => {
+      state.vibrate = vibrateToggle.checked;
+      saveData();
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      state.history = [];
+      saveData();
+      renderStatsAndHistory();
+    });
+
+    function updateNetworkStatus() {
+      if (navigator.onLine) {
+        netBadge.textContent = 'متصل';
+        netBadge.classList.remove('offline');
+      } else {
+        netBadge.textContent = 'بدون إنترنت';
+        netBadge.classList.add('offline');
+      }
+    }
+
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+
+    updateNetworkStatus();
+    renderTimer();
+    renderStatsAndHistory();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
