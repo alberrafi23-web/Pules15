@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PULSE15 — v12 Pro</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-512.png" />
+  <meta name="theme-color" content="#09090c" />
+  <style>
+    :root {
+      --bg-dark: #09090c;
+      --bg-light: #f6f7f9;
+      --card: #ffffff;
+      --text-dark: #ffffff;
+      --text-light: #111111;
+      --muted: #6c707a;
+      --accent: #fe2c55;
+      --teal: #18c4b8;
+      --border: #e6e8ec;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-dark); color: var(--text-dark);
+    }
+
+    .app {
+      display: flex; flex-direction: column; height: 100dvh; width: 100%;
+      max-width: 480px; margin: 0 auto; position: relative; background: var(--bg-dark); overflow: hidden;
+    }
+
+    .pager { flex: 1; display: flex; width: 100%; overflow: hidden; direction: ltr; touch-action: pan-y; }
+    .pager-track {
+      display: flex; width: 100%; height: 100%;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .pager-track.dragging { transition: none; }
+
+    .screen { flex: 0 0 100%; width: 100%; height: 100%; position: relative; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .app[dir="rtl"] .screen { direction: rtl; }
+    .app[dir="ltr"] .screen { direction: ltr; }
+
+    .feed-screen { background: #09090c; overflow: hidden; }
+    .top-bar {
+      position: absolute; top: 12px; left: 0; right: 0; z-index: 14;
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px;
+      padding: 0 12px; direction: ltr;
+    }
+    .search-circle-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(8px); color: #fff; display: grid; place-items: center; font-size: 15px; cursor: pointer;
+    }
+    .top-tabs { display: flex; align-items: center; justify-content: center; gap: 14px; min-width: 0; }
+    .top-tabs button {
+      background: none; border: none; color: rgba(255,255,255,0.72);
+      font-size: 14px; font-weight: 700; padding: 7px 2px; cursor: pointer; white-space: nowrap;
+    }
+    .top-tabs button.active { color: #fff; border-bottom: 2px solid #fff; }
+
+    /* زر LIVE دائري في الواجهة */
+    .live-circle-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff4d6d, var(--accent));
+      color: #fff; border: 2px solid rgba(255,255,255,0.88);
+      font-size: 10px; font-weight: 900; letter-spacing: 0.4px;
+      display: grid; place-items: center; cursor: pointer; position: relative;
+      box-shadow: 0 0 0 0 rgba(254,44,85,0.65);
+      animation: livePulse 1.8s infinite;
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(254,44,85,0.65); }
+      70% { box-shadow: 0 0 0 9px rgba(254,44,85,0); }
+      100% { box-shadow: 0 0 0 0 rgba(254,44,85,0); }
+    }
+
+    .chip-row { position: absolute; top: 58px; inset-inline-start: 12px; z-index: 12; display: flex; gap: 8px; align-items: center; }
+    .chip {
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer;
+    }
+
+    .feed-canvas {
+      height: 100%; width: 100%; display: flex; align-items: center; justify-content: center;
+      padding: 0 78px 0 24px;
+      background: radial-gradient(circle at 50% 42%, #232635, #09090c 72%);
+      position: relative;
+    }
+    .app[dir="rtl"] .feed-canvas { padding: 0 24px 0 78px; }
+    .feed-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #000; }
+    .feed-video.active { display: block; }
+    .feed-vignette {
+      position: absolute; inset: 0; pointer-events: none; z-index: 5;
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0) 24%),
+        linear-gradient(to top, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0) 32%),
+        radial-gradient(circle at center, transparent 58%, rgba(0,0,0,0.38) 100%);
+    }
+    .feed-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px; z-index: 15; background: rgba(255,255,255,0.18); }
+    .feed-progress > div { height: 100%; width: 0%; background: #fff; transition: width 0.15s linear; }
+    .heart-burst {
+      position: absolute; z-index: 16; pointer-events: none; font-size: 72px; color: var(--accent);
+      opacity: 0; transform: translate(-50%, -50%) scale(0.5);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      text-shadow: 0 8px 24px rgba(254,44,85,0.45);
+    }
+    .heart-burst.show { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+
+    .feed-nav-arrows {
+      position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%);
+      z-index: 12; display: flex; flex-direction: column; gap: 8px;
+    }
+    .arrow-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.45); color: #fff; font-size: 12px; cursor: pointer;
+    }
+
+    .feed-placeholder {
+      position: relative; z-index: 7; text-align: center; color: rgba(255,255,255,0.9);
+      padding: 16px; line-height: 1.65; max-width: 100%; text-shadow: 0 2px 10px rgba(0,0,0,0.65);
+    }
+    .action-rail {
+      position: absolute; inset-inline-end: 10px; bottom: 96px; z-index: 12;
+      display: flex; flex-direction: column; gap: 12px; align-items: center;
+    }
+    .action-btn {
+      width: 56px; min-height: 58px; background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px; color: #fff; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px; font-size: 11px; cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .action-btn:active { transform: scale(0.94); }
+    .action-btn.active { border-color: var(--accent); color: #ff8aa1; }
+    .action-btn span.icon { font-size: 22px; line-height: 1; }
+    .creator-meta {
+      position: absolute; inset-inline-start: 12px; inset-inline-end: 78px; bottom: 18px; z-index: 12;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .avatar {
+      width: 46px; height: 46px; border-radius: 50%; background: #2b2f3a; color: #fff;
+      border: 2px solid #fff; display: grid; place-items: center; font-weight: 700; flex-shrink: 0;
+      overflow: hidden; background-size: cover; background-position: center;
+    }
+
+    .light-screen { background: var(--bg-light); color: var(--text-light); padding: 18px 14px 92px; }
+    .section-title { font-size: 21px; font-weight: 800; margin: 0 0 14px; }
+    .card-group { background: var(--card); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 12px; }
+    .list-row {
+      width: 100%; background: transparent; border: none; border-bottom: 1px solid #f0f1f4;
+      padding: 15px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; color: var(--text-light); font-size: 15px; text-align: start; cursor: pointer;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .row-left { display: flex; align-items: center; gap: 10px; }
+    .row-meta { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .friend-card {
+      background: var(--card); display: flex; align-items: center; justify-content: space-between;
+      padding: 14px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; cursor: pointer;
+    }
+    .pill-btn {
+      background: var(--text-light); color: #fff; border: none; border-radius: 999px;
+      padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--accent); }
+    .pill-btn.danger { background: var(--accent); width: 100%; padding: 12px; }
+
+    .camera-screen { background: #000; display: flex; flex-direction: column; justify-content: space-between; padding: 0 0 8px; overflow: hidden; }
+    .cam-viewport {
+      position: relative; flex: 1; width: 100%; border-radius: 0 0 28px 28px; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #3b3530, #121215 75%);
+    }
+    .cam-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+    .cam-video.active { display: block; }
+    .cam-video.mirror { transform: scaleX(-1); }
+    .cam-overlay-tint { position: absolute; inset: 0; pointer-events: none; transition: background 0.25s ease, backdrop-filter 0.25s ease; }
+    .cam-grid {
+      position: absolute; inset: 0; pointer-events: none; display: none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px);
+      background-size: 33.33% 33.33%;
+    }
+    .cam-grid.show { display: block; }
+    .rec-badge {
+      position: absolute; top: 62px; left: 50%; transform: translateX(-50%); z-index: 5;
+      background: rgba(254,44,85,0.92); color: #fff; padding: 4px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; display: none;
+    }
+    .rec-badge.show { display: block; }
+    .cam-top { position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
+    .cam-close-btn { width: 38px; height: 38px; border: none; background: transparent; color: #fff; font-size: 24px; cursor: pointer; }
+    .sound-pill {
+      background: rgba(20,20,24,0.55); backdrop-filter: blur(10px); color: #fff;
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 8px 18px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .cam-tools { position: absolute; inset-inline-end: 10px; top: 66px; z-index: 4; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    .cam-tool-item { background: transparent; border: none; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; cursor: pointer; padding: 2px; }
+    .cam-tool-item span.ico { font-size: 22px; line-height: 1.1; }
+    .cam-tool-item.active span.ico { color: var(--teal); }
+    .cam-hud-bottom { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 18px; }
+    .cam-lengths { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; color: rgba(255,255,255,0.82); }
+    .cam-lengths button { background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; padding: 4px 10px; border-radius: 999px; }
+    .cam-lengths button.active { background: #fff; color: #09090c; }
+    .cam-capture-row { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+    .cam-side-slots { display: flex; align-items: center; gap: 12px; }
+    .cam-side-slots.end { justify-content: flex-end; }
+    .cam-round-slot {
+      width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.85);
+      background: #23262e; overflow: hidden; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; padding: 0;
+    }
+    .shutter-wrap { width: 82px; height: 82px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.92); display: grid; place-items: center; background: transparent; cursor: pointer; padding: 0; }
+    .shutter-core { width: 66px; height: 66px; border-radius: 50%; background: #fff; transition: all 0.2s ease; }
+    .shutter-wrap.recording .shutter-core { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); }
+    .cam-dock-modes { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 12px 12px 4px; font-size: 13px; font-weight: 800; color: rgba(255,255,255,0.68); }
+    .cam-dock-modes button { background: transparent; border: none; color: inherit; font: inherit; cursor: pointer; padding: 4px 6px; }
+    .cam-dock-modes button.active { color: #fff; }
+
+    /* شريط شكون فاتح اللايف فوق الرسائل */
+    .live-strip-wrap { margin-bottom: 12px; }
+    .live-strip-title { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .stories-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .story { text-align: center; min-width: 74px; font-size: 12px; cursor: pointer; position: relative; }
+    .story-ring { width: 62px; height: 62px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, var(--accent), #ff9900); margin: 0 auto 6px; position: relative; }
+    .story-ring > div { width: 100%; height: 100%; border-radius: 50%; background: #222; color: #fff; display: grid; place-items: center; font-weight: 700; }
+    .live-tag-mini {
+      position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #fff; font-size: 9px; font-weight: 900;
+      padding: 1px 6px; border-radius: 999px; border: 1.5px solid #fff;
+    }
+    .badge { background: var(--accent); color: #fff; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 700; }
+
+    .profile-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; }
+    .profile-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .profile-avatar-btn {
+      width: 68px; height: 68px; border-radius: 50%; border: 2px solid #111;
+      background: #232630 center/cover no-repeat; color: #fff; font-size: 20px; font-weight: 800;
+      display: grid; place-items: center; cursor: pointer; position: relative; flex-shrink: 0; overflow: hidden;
+    }
+    .profile-avatar-badge {
+      position: absolute; bottom: 0; right: 0; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--teal); color: #061414; font-size: 12px; font-weight: 900; display: grid; place-items: center;
+    }
+    .profile-name { font-size: 21px; font-weight: 800; margin: 0; }
+    .profile-handle { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-bio { font-size: 14px; color: #333; margin: 6px 0 10px; line-height: 1.5; min-height: 20px; }
+    .stats { display: flex; gap: 12px; margin: 12px 0; }
+    .stat-btn { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; color: var(--text-light); cursor: pointer; text-align: center; }
+    .stat-btn strong { display: block; font-size: 18px; }
+    .stat-btn span { color: var(--muted); font-size: 12px; }
+    .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .btn-outline { border: 1px solid var(--border); background: var(--card); color: var(--text-light); padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .grid-tabs { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border: 1px solid var(--border); border-radius: 12px; text-align: center; padding: 6px 4px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+    .grid-tabs button { background: none; border: none; color: var(--muted); padding: 8px 2px; cursor: pointer; }
+    .grid-tabs button.active { color: var(--text-light); border-bottom: 2px solid var(--text-light); }
+    .video-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .video-tile {
+      aspect-ratio: 3 / 4; background: #1d2028 center/cover no-repeat; color: #fff;
+      display: flex; align-items: flex-end; padding: 10px; font-size: 13px; font-weight: 700;
+      border-radius: 10px; cursor: pointer; overflow: hidden; position: relative;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    }
+
+    .bottom-nav { min-height: 74px; padding: 6px 4px 10px; background: #09090c; color: #fff; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; border-top: 1px solid rgba(255,255,255,0.12); z-index: 20; }
+    .nav-btn { background: none; border: none; color: rgba(255,255,255,0.68); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; padding: 6px 2px; cursor: pointer; }
+    .nav-btn span:first-child { font-size: 21px; line-height: 1.1; }
+    .nav-btn.active { color: #fff; font-weight: 800; }
+    .plus-btn { height: 44px; margin: 0 8px; border-radius: 12px; border: none; background: var(--teal); color: #061414; font-size: 25px; font-weight: 900; cursor: pointer; }
+
+    .backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(4px); z-index: 40; display: none; align-items: flex-end; }
+    .backdrop.open { display: flex; }
+    .sheet { width: 100%; max-height: 86%; background: var(--bg-light); color: var(--text-light); border-radius: 22px 22px 0 0; padding: 16px 16px 26px; overflow-y: auto; box-shadow: 0 -10px 30px rgba(0,0,0,0.28); }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 16px; gap: 8px; }
+    .sheet-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; }
+    .quick-item { min-width: 72px; text-align: center; font-size: 12px; cursor: pointer; }
+    .quick-circle { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 5px; display: grid; place-items: center; font-weight: 700; background: #e9ecf1; color: #111; }
+    .share-apps { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .app-pill { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .speed-group { display: flex; gap: 6px; }
+    .speed-btn { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .speed-btn.active { background: #111; color: #fff; }
+    .wallet-hero { background: linear-gradient(135deg, #ffe3ec, #e4f3ff); border-radius: 16px; padding: 18px; margin-bottom: 12px; }
+    .wallet-balance { font-size: 30px; font-weight: 900; margin: 6px 0; }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .service-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 8px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .switch { width: 44px; height: 26px; border-radius: 999px; background: #d2d6dc; position: relative; border: none; cursor: pointer; transition: background 0.2s ease; flex-shrink: 0; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s ease; }
+    .switch.on { background: var(--teal); }
+    .switch.on::after { transform: translateX(18px); }
+    .text-input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 14px; font-family: inherit; margin-bottom: 10px; resize: vertical; background: #fff; color: var(--text-light); }
+    .comment-item { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; }
+    .chat-bubble { padding: 10px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 85%; font-size: 14px; }
+    .chat-bubble.me { background: #111; color: #fff; margin-inline-start: auto; }
+    .chat-bubble.them { background: #fff; border: 1px solid var(--border); }
+    .toast { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); background: rgba(17,17,17,0.94); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 13px; z-index: 60; display: none; white-space: nowrap; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot" dir="ltr">
+    <div class="toast" id="toast"></div>
+
+    <main class="pager" id="pager">
+      <div class="pager-track" id="pagerTrack">
+        <section class="screen feed-screen" data-index="0">
+          <div class="top-bar">
+            <button type="button" class="search-circle-btn" id="openSearchBtn" aria-label="Search">🔍</button>
+            <div class="top-tabs">
+              <button type="button" data-feed="communaute" data-i18n="community">Communauté</button>
+              <button type="button" data-feed="suivis" data-i18n="following">Suivis</button>
+              <button type="button" class="active" data-feed="pour-toi" data-i18n="forYou">Pour toi</button>
+            </div>
+            <button type="button" class="live-circle-btn" id="liveBtn" aria-label="LIVE">LIVE</button>
+          </div>
+
+          <div class="chip-row">
+            <span class="chip" data-i18n="all">Tout</span>
+            <button type="button" class="chip" id="muteToggleBtn">🔊</button>
+          </div>
+
+          <div class="feed-nav-arrows">
+            <button type="button" class="arrow-btn" id="prevFeedBtn" aria-label="Previous">▲</button>
+            <button type="button" class="arrow-btn" id="nextFeedBtn" aria-label="Next">▼</button>
+          </div>
+
+          <div class="feed-canvas" id="feedCanvas">
+            <video id="feedVideo" class="feed-video" controls playsinline loop></video>
+            <div class="feed-vignette"></div>
+            <div class="heart-burst" id="heartBurst">♥</div>
+            <div class="feed-placeholder" id="feedLabel">
+              <strong id="feedTitle">Pour toi</strong> · <span id="speedBadge">1.0x</span><br />
+              <span data-i18n="swipeHint">Glisse à gauche ou à droite pour changer d'écran</span>
+            </div>
+            <div class="feed-progress"><div id="feedProgressBar"></div></div>
+          </div>
+
+          <div class="action-rail">
+            <button type="button" class="action-btn" id="likeBtn"><span class="icon">♥</span><span id="likeCount">0</span></button>
+            <button type="button" class="action-btn" id="commentBtn"><span class="icon">💬</span><span id="commentCount">0</span></button>
+            <button type="button" class="action-btn" id="saveBtn"><span class="icon">🔖</span><span data-i18n="save">Enreg.</span></button>
+            <button type="button" class="action-btn" id="shareBtn"><span class="icon">↪</span><span data-i18n="share">Partager</span></button>
+            <button type="button" class="action-btn" id="moreBtn"><span class="icon">•••</span><span data-i18n="more">Plus</span></button>
+          </div>
+          <div class="creator-meta">
+            <div class="avatar" id="feedAvatar">P15</div>
+            <div>
+              <div style="font-weight:700;">@pulse15_studio</div>
+              <div id="feedCaption" style="font-size:13px;color:rgba(255,255,255,0.88);" data-i18n="caption">Description de la publication</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen light-screen" data-index="1">
+          <h2 class="section-title" data-i18n="friends">Amis</h2>
+          <div class="friend-card" data-person="Alex Martin" data-handle="@alex_m" data-status="En ligne">
+            <div><strong>Alex Martin</strong><br><small style="color:var(--muted);">@alex_m</small></div>
+            <button type="button" class="pill-btn follow-toggle" data-i18n="followingBtn">Suivi</button>
+          </div>
+          <div class="friend-card" data-person="Samira Ben" data-handle="@samira_b" data-status="Actif maintenant">
+            <div><strong>Samira Ben</strong><br><small style="color:var(--muted);">Actif maintenant</small></div>
+            <button type="button" class="pill-btn" data-open-chat="Samira Ben" data-i18n="messageBtn">Message</button>
+          </div>
+        </section>
+
+        <section class="screen camera-screen" data-index="2">
+          <div class="cam-viewport">
+            <video id="camVideo" class="cam-video mirror" autoplay playsinline muted></video>
+            <div id="camTint" class="cam-overlay-tint"></div>
+            <div id="camGrid" class="cam-grid"></div>
+            <div id="recBadge" class="rec-badge">● REC <span id="recTimer">00:00</span></div>
+            <div class="cam-top">
+              <button type="button" class="cam-close-btn" id="closeCam" aria-label="Close">✕</button>
+              <button type="button" class="sound-pill" id="camSoundBtn">♪ <span data-i18n="addSound">Ajouter un son</span></button>
+              <span style="width:38px;"></span>
+            </div>
+            <div class="cam-tools">
+              <button type="button" class="cam-tool-item" id="flipCamBtn"><span class="ico">↻</span><span>Flip</span></button>
+              <button type="button" class="cam-tool-item" id="camSpeedBtn"><span class="ico">⚡</span><span id="camSpeedLabel">1x</span></button>
+              <button type="button" class="cam-tool-item" id="camTimerBtn"><span class="ico">⏱</span><span id="camTimerLabel">0s</span></button>
+              <button type="button" class="cam-tool-item" id="camGridBtn"><span class="ico">⊞</span><span>Grid</span></button>
+              <button type="button" class="cam-tool-item" id="camFlashBtn"><span class="ico">✦</span><span>Flash</span></button>
+              <button type="button" class="cam-tool-item" id="camBeautyBtn"><span class="ico">✨</span><span>Beauty</span></button>
+            </div>
+            <div class="cam-hud-bottom">
+              <div class="cam-lengths" id="camLengths">
+                <button type="button" data-len="10m">10 min</button>
+                <button type="button" class="active" data-len="60s">60 s</button>
+                <button type="button" data-len="15s">15 s</button>
+                <button type="button" data-len="photo">PHOTO</button>
+                <button type="button" data-len="text">TEXTE</button>
+              </div>
+              <div class="cam-capture-row">
+                <div class="cam-side-slots">
+                  <button type="button" class="cam-round-slot" id="camGalleryBtn" title="Upload">
+                    <img id="camThumbImg" alt="" style="display:none;width:100%;height:100%;object-fit:cover;" />
+                    <span id="camThumbText">IMG</span>
+                  </button>
+                  <input type="file" id="camFileInput" accept="image/*,video/*" style="display:none;" />
+                </div>
+                <button type="button" class="shutter-wrap" id="shutterBtn" aria-label="Record"><span class="shutter-core"></span></button>
+                <div class="cam-side-slots end">
+                  <button type="button" class="cam-round-slot" id="camEffectsBtn" style="background:linear-gradient(135deg,#fe2c55,#ff9900);">FX</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cam-dock-modes" id="camDockModes">
+            <button type="button" data-dock="live">LIVE</button>
+            <button type="button" class="active" data-dock="camera">CAMÉRA</button>
+            <button type="button" data-dock="create">CRÉER</button>
+          </div>
+        </section>
+
+        <section class="screen light-screen" data-index="3">
+          <h2 class="section-title" data-i18n="messages">Messages</h2>
+
+          <div class="live-strip-wrap">
+            <div class="live-strip-title"><span class="live-dot"></span> EN DIRECT MAINTENANT</div>
+            <div class="stories-row" id="liveCreatorsRow">
+              <div class="story" data-live-host="Pulse 15" data-live-viewers="342">
+                <div class="story-ring"><div>P15<span class="live-tag-mini">LIVE</span></div></div>
+                <span>Pulse 15</span>
+              </div>
+              <div class="story" data-live-host="Studio FR" data-live-viewers="128">
+                <div class="story-ring"><div>FR<span class="live-tag-mini">LIVE</span></div></div>
+                <span>Studio FR</span>
+              </div>
+              <div class="story" data-live-host="Samira Ben" data-live-viewers="89">
+                <div class="story-ring"><div>SB<span class="live-tag-mini">LIVE</span></div></div>
+                <span>Samira Ben</span>
+              </div>
+              <div class="story" data-live-host="Alex Martin" data-live-viewers="54">
+                <div class="story-ring"><div>AM<span class="live-tag-mini">LIVE</span></div></div>
+                <span>Alex Martin</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-group">
+            <button type="button" class="list-row" data-person="Activité" data-handle="@system" data-status="Nouveaux abonnés"><div class="row-left"><div class="avatar">⚡</div><div><strong>Activité et nouveaux abonnés</strong><br><small style="color:var(--muted);">Ont consulté votre profil</small></div></div><span class="badge">1</span></button>
+            <button type="button" class="list-row" data-person="Alex Martin" data-handle="@alex_m" data-status="A ajouté une réaction · 1 h"><div class="row-left"><div class="avatar">AM</div><div><strong>Alex Martin</strong><br><small style="color:var(--muted);">A ajouté une réaction · 1 h</small></div></div><span class="badge">1</span></button>
+            <button type="button" class="list-row" data-person="Samira Ben" data-handle="@samira_b" data-status="Actif maintenant"><div class="row-left"><div class="avatar">SB</div><div><strong>Samira Ben</strong><br><small style="color:var(--muted);">Actif maintenant</small></div></div><span>📷</span></button>
+            <button type="button" class="list-row" data-person="Demandes" data-handle="@requests" data-status="Aucune demande urgente"><div class="row-left"><div class="avatar">✉</div><div><strong>Demandes de messages</strong><br><small style="color:var(--muted);">Les demandes apparaissent ici</small></div></div><span class="badge">●</span></button>
+          </div>
+        </section>
+
+        <section class="screen light-screen" data-index="4">
+          <div class="profile-top">
+            <div class="profile-identity">
+              <button type="button" class="profile-avatar-btn" id="profileAvatarBtn" title="Changer photo">
+                <span id="profileAvatarInitials">P15</span>
+                <span class="profile-avatar-badge">+</span>
+              </button>
+              <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
+              <div style="min-width:0;">
+                <h2 class="profile-name" id="profileDisplayName">Pulse 15 ▾</h2>
+                <div class="profile-handle" id="profileHandle">@pulse15_user</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" class="btn-outline" id="openAuthBtn">Compte</button>
+              <button type="button" class="btn-outline" id="openSettingsBtn">☰</button>
+            </div>
+          </div>
+          <div class="profile-bio" id="profileBioText"></div>
+          <div class="stats">
+            <button type="button" class="stat-btn" id="openFollowingList"><strong>743</strong><span data-i18n="followingStat">Abonnements</span></button>
+            <button type="button" class="stat-btn" id="openFollowersList"><strong>49</strong><span data-i18n="followersStat">Abonnés</span></button>
+            <button type="button" class="stat-btn" id="openLikesList"><strong>5</strong><span data-i18n="likesStat">J'aime</span></button>
+          </div>
+          <div class="profile-actions">
+            <button type="button" class="btn-outline" id="editBioBtn" data-i18n="addBio">+ Ajouter une bio</button>
+            <button type="button" class="btn-outline" id="openWalletBtn" data-i18n="wallet">Portefeuille</button>
+            <button type="button" class="btn-outline" id="openSettingsBtn2" data-i18n="settings">Paramètres</button>
+          </div>
+          <div class="grid-tabs" id="profileTabs">
+            <button type="button" class="active" data-tab="videos" data-i18n="tabVideos">Vidéos</button>
+            <button type="button" data-tab="private" data-i18n="tabPrivate">Privé</button>
+            <button type="button" data-tab="reposts" data-i18n="tabReposts">Reposts</button>
+            <button type="button" data-tab="saved" data-i18n="tabSaved">Favoris</button>
+            <button type="button" data-tab="liked" data-i18n="tabLiked">J'aime</button>
+          </div>
+          <div class="video-grid" id="profileGrid"></div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-go="0"><span>⌂</span><span data-i18n="navHome">Accueil</span></button>
+      <button type="button" class="nav-btn" data-go="1"><span>👥</span><span data-i18n="friends">Amis</span></button>
+      <button type="button" class="plus-btn" data-go="2" aria-label="Create">+</button>
+      <button type="button" class="nav-btn" data-go="3"><span>💬</span><span data-i18n="messages">Messages</span></button>
+      <button type="button" class="nav-btn" data-go="4"><span>👤</span><span data-i18n="profile">Profil</span></button>
+    </nav>
+
+    <div class="backdrop" id="detailBackdrop">
+      <div class="sheet">
+        <div class="sheet-head"><strong id="detailTitle">Détails</strong><button type="button" class="btn-outline" id="closeDetail">✕</button></div>
+        <div id="detailBody"></div>
+      </div>
+    </div>
+
+    <div class="backdrop" id="shareBackdrop">
+      <div class="sheet">
+        <div class="sheet-head"><strong data-i18n="shareTitle">Partager avec</strong><button type="button" class="btn-outline" id="closeShare">✕</button></div>
+        <div class="sheet-row">
+          <div class="quick-item" data-toast="Republié"><div class="quick-circle">↻</div><span data-i18n="repost">Republier</span></div>
+          <div class="quick-item" data-toast="Ajouté à la story"><div class="quick-circle">+</div><span data-i18n="story">Story</span></div>
+          <div class="quick-item" data-person="Alex Martin" data-handle="@alex_m" data-status="Partage rapide"><div class="quick-circle">AM</div>Alex</div>
+          <div class="quick-item" data-person="Samira Ben" data-handle="@samira_b" data-status="Partage rapide"><div class="quick-circle">SB</div>Samira</div>
+        </div>
+        <div class="card-group" style="padding:12px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;" data-i18n="shareWith">Partager avec</div>
+          <div class="share-apps">
+            <button type="button" class="app-pill" data-toast="WhatsApp">WhatsApp</button>
+            <button type="button" class="app-pill" data-toast="Telegram">Telegram</button>
+            <button type="button" class="app-pill" id="copyLinkBtn" data-i18n="copyLink">Copier le lien</button>
+          </div>
+        </div>
+        <div class="card-group">
+          <button type="button" class="list-row" data-toast="Pas intéressé(e)"><span data-i18n="notInterested">Pas intéressé(e)</span><span>›</span></button>
+          <button type="button" class="list-row" data-toast="Signalement envoyé"><span data-i18n="report">Signaler</span><span>›</span></button>
+          <div class="list-row">
+            <span data-i18n="speed">Vitesse</span>
+            <div class="speed-group">
+              <button type="button" class="speed-btn" data-speed="0.5x">0.5x</button>
+              <button type="button" class="speed-btn active" data-speed="1.0x">1.0x</button>
+              <button type="button" class="speed-btn" data-speed="1.5x">1.5x</button>
+              <button type="button" class="speed-btn" data-speed="2.0x">2.0x</button>
+            </div>
+          </div>
+          <button type="button" class="list-row" id="autoScrollToggle"><span data-i18n="autoScroll">Défilement automatique</span><span id="autoScrollState">OFF</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="backdrop" id="walletBackdrop">
+      <div class="sheet">
+        <div class="sheet-head"><strong data-i18n="wallet">Portefeuille</strong><button type="button" class="btn-outline" id="closeWallet">✕</button></div>
+        <div class="wallet-hero">
+          <div style="font-size:13px;color:var(--muted);">Solde estimé USD</div>
+          <div class="wallet-balance">0,00 $</div>
+          <div style="font-size:13px;">Pièces : <strong>0</strong></div>
+        </div>
+        <div class="card-group"><button type="button" class="list-row" data-toast="Aucune transaction récente"><strong>Transactions</strong><span class="row-meta">Tout voir ›</span></button></div>
+        <div class="services-grid">
+          <div class="service-box" data-toast="Récompenses LIVE">Récompenses LIVE</div>
+          <div class="service-box" data-toast="Monétisation">Monétisation</div>
+          <div class="service-box" data-toast="Campagnes">Campagnes</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="backdrop" id="settingsBackdrop">
+      <div class="sheet">
+        <div class="sheet-head">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="btn-outline" id="settingsBackBtn" style="display:none;padding:6px 10px;">←</button>
+            <strong id="settingsHeaderTitle" data-i18n="settingsTitle">Paramètres et confidentialité</strong>
+          </div>
+          <button type="button" class="btn-outline" id="closeSettings">✕</button>
+        </div>
+        <div id="settingsMainView">
+          <div class="card-group">
+            <div class="list-row">
+              <span data-i18n="language">Langue / اللغة</span>
+              <select id="langSelect" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#fff;">
+                <option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option><option value="it">Italiano</option>
+              </select>
+            </div>
+            <button type="button" class="list-row" data-setting-page="managePosts"><span data-i18n="managePosts">Gérer les publications</span><span>›</span></button>
+            <button type="button" class="list-row" data-setting-page="notifications"><span data-i18n="notifications">Notifications</span><span class="row-meta" id="metaNotifications">›</span></button>
+            <button type="button" class="list-row" data-setting-page="screenTime"><span data-i18n="screenTime">Temps d'écran et bien-être</span><span class="row-meta" id="metaScreenTime">›</span></button>
+          </div>
+          <div class="card-group">
+            <button type="button" class="list-row" data-setting-page="privateAccount"><span data-i18n="privateAccount">Compte privé</span><span class="row-meta" id="metaPrivate">›</span></button>
+            <button type="button" class="list-row" data-setting-page="comments"><span data-i18n="comments">Commentaires</span><span class="row-meta" id="metaComments">›</span></button>
+            <button type="button" class="list-row" data-setting-page="downloads"><span data-i18n="downloads">Téléchargements</span><span class="row-meta" id="metaDownloads">›</span></button>
+            <button type="button" class="list-row" data-setting-page="likedVideos"><span data-i18n="likedVideos">Vidéos aimées</span><span class="row-meta" id="metaLikedVideos">›</span></button>
+          </div>
+          <div class="card-group">
+            <button type="button" class="list-row" data-setting-page="freeSpace"><span data-i18n="freeSpace">Libérer de l'espace</span><span>›</span></button>
+            <button type="button" class="list-row" data-setting-page="helpCenter"><span data-i18n="helpCenter">Centre d'aide</span><span>›</span></button>
+            <button type="button" class="list-row" data-setting-page="switchAccount"><span data-i18n="switchAccount">Changer de compte</span><span>›</span></button>
+            <button type="button" class="list-row" style="color:var(--accent);" data-setting-page="logout"><span data-i18n="logout">Se déconnecter</span><span>›</span></button>
+          </div>
+          <div style="text-align:center;color:var(--muted);font-size:12px;">v12 Pro + Auth</div>
+        </div>
+        <div id="settingsSubView" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+
+    const STORAGE_KEY = 'pulse15_state_v12_pro';
+    const defaultState = {
+      lang: 'fr', screen: 0, likes: 0, commentsList: [], chats: {}, saved: false, speed: '1.0x', autoScroll: false, bio: '', avatarDataUrl: '',
+      auth: { email: '', accessToken: '' },
+      activeAccount: { name: 'Pulse 15', handle: '@pulse15_user' },
+      posts: [
+        { id: 1, title: 'Vidéo #1', views: 104, visibility: 'public', thumb: '' },
+        { id: 2, title: 'Vidéo #2', views: 33, visibility: 'private', thumb: '' },
+        { id: 3, title: 'Vidéo #3', views: 18, visibility: 'public', thumb: '' }
+      ],
+      settings: {
+        notifLikes: true, notifComments: true, notifFollowers: false, notifDirect: true,
+        screenLimitMin: 60, breakReminder: true, privateAccount: false, approveFollowers: true,
+        commentsScope: 'everyone', filterSpamComments: true, downloadsEnabled: true, downloadQuality: 'hd', likedVisibility: 'onlyMe'
+      }
+    };
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+          ...defaultState, ...parsed,
+          auth: { ...defaultState.auth, ...(parsed.auth || {}) },
+          activeAccount: { ...defaultState.activeAccount, ...(parsed.activeAccount || {}) },
+          commentsList: Array.isArray(parsed.commentsList) ? parsed.commentsList : [],
+          chats: parsed.chats && typeof parsed.chats === 'object' ? parsed.chats : {},
+          posts: Array.isArray(parsed.posts) ? parsed.posts : defaultState.posts,
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+        };
+      } catch { return JSON.parse(JSON.stringify(defaultState)); }
+    }
+    const state = loadState();
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+
+    async function supabaseAuthRequest(path, payload) {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new Error('أضف SUPABASE_URL و SUPABASE_ANON_KEY أولاً');
+      const res = await fetch(`${SUPABASE_URL}/auth/v1${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.msg || data.error_description || data.message || 'Auth error');
+      return data;
+    }
+
+    let idb = null;
+    function openVideoDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open('pulse15_videos_db', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'id' });
+        };
+        req.onsuccess = () => { idb = req.result; resolve(idb); };
+        req.onerror = () => resolve(null);
+      });
+    }
+    async function saveVideoBlob(id, blob) {
+      const db = idb || await openVideoDB();
+      if (!db || !blob) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction('videos', 'readwrite');
+        tx.objectStore('videos').put({ id, blob });
+        tx.oncomplete = resolve; tx.onerror = resolve;
+      });
+    }
+    async function getVideoBlob(id) {
+      const db = idb || await openVideoDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        const tx = db.transaction('videos', 'readonly');
+        const req = tx.objectStore('videos').get(id);
+        req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+        req.onerror = () => resolve(null);
+      });
+    }
+    async function deleteVideoBlob(id) {
+      const db = idb || await openVideoDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction('videos', 'readwrite');
+        tx.objectStore('videos').delete(id);
+        tx.oncomplete = resolve; tx.onerror = resolve;
+      });
+    }
+
+    function captureThumbnailFromBlob(blob) {
+      return new Promise((resolve) => {
+        if (!blob) return resolve('');
+        const url = URL.createObjectURL(blob);
+        const v = document.createElement('video');
+        v.muted = true; v.playsInline = true; v.src = url;
+        v.onloadeddata = () => { v.currentTime = 0.05; };
+        v.onseeked = () => {
+          try {
+            const c = document.createElement('canvas'); c.width = 240; c.height = 320;
+            c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+            const dataUrl = c.toDataURL('image/jpeg', 0.72);
+            URL.revokeObjectURL(url); resolve(dataUrl);
+          } catch { URL.revokeObjectURL(url); resolve(''); }
+        };
+        v.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+      });
+    }
+
+    const i18n = {
+      fr: { community: 'Communauté', following: 'Suivis', forYou: 'Pour toi', all: 'Tout', swipeHint: "Glisse à gauche ou à droite pour changer d'écran", save: 'Enreg.', share: 'Partager', more: 'Plus', caption: 'Description de la publication', friends: 'Amis', followingBtn: 'Suivi', messageBtn: 'Message', addSound: 'Ajouter un son', messages: 'Messages', create: 'Créer', wallet: 'Portefeuille', followingStat: 'Abonnements', followersStat: 'Abonnés', likesStat: "J'aime", addBio: '+ Ajouter une bio', settings: 'Paramètres', tabVideos: 'Vidéos', tabPrivate: 'Privé', tabReposts: 'Reposts', tabSaved: 'Favoris', tabLiked: "J'aime", navHome: 'Accueil', profile: 'Profil', shareTitle: 'Partager avec', repost: 'Republier', story: 'Story', shareWith: 'Partager avec', copyLink: 'Copier le lien', notInterested: 'Pas intéressé(e)', report: 'Signaler', speed: 'Vitesse', autoScroll: 'Défilement automatique', settingsTitle: 'Paramètres et confidentialité', language: 'Langue / اللغة', managePosts: 'Gérer les publications', notifications: 'Notifications', screenTime: "Temps d'écran et bien-être", privateAccount: 'Compte privé', comments: 'Commentaires', downloads: 'Téléchargements', likedVideos: 'Vidéos aimées', freeSpace: "Libérer de l'espace", helpCenter: "Centre d'aide", switchAccount: 'Changer de compte', logout: 'Se déconnecter', on: 'Activé', off: 'Désactivé', onlyMe: 'Toi uniquement', everyone: 'Tout le monde', friendsOnly: 'Amis', nobody: 'Personne', savedToast: 'Enregistré', clearCacheBtn: 'Vider le cache local', confirmLogout: 'Confirmer la déconnexion', searchTitle: 'Recherche', searchPlaceholder: 'Rechercher un créateur, tag ou vidéo...', commentPlaceholder: 'Écrire un commentaire...', sendComment: 'Publier', noComments: 'Aucun commentaire pour le moment.', publishTitle: 'Aperçu avant publication', publishBtn: 'Publier' },
+      ar: { community: 'المجتمع', following: 'المتابَعون', forYou: 'لك', all: 'الكل', swipeHint: 'اسحب يميناً أو يساراً للتنقل بين الشاشات', save: 'حفظ', share: 'مشاركة', more: 'المزيد', caption: 'وصف المنشور', friends: 'الأصدقاء', followingBtn: 'متابَع', messageBtn: 'رسالة', addSound: 'إضافة صوت', messages: 'الرسائل', create: 'إنشاء', wallet: 'المحفظة', followingStat: 'أتابعهم', followersStat: 'المتابعون', likesStat: 'الإعجابات', addBio: '+ إضافة نبذة', settings: 'الإعدادات', tabVideos: 'الفيديوهات', tabPrivate: 'خاص', tabReposts: 'إعادة نشر', tabSaved: 'المحفوظات', tabLiked: 'الإعجابات', navHome: 'الرئيسية', profile: 'الملف', shareTitle: 'مشاركة مع', repost: 'إعادة نشر', story: 'قصة', shareWith: 'مشاركة عبر', copyLink: 'نسخ الرابط', notInterested: 'غير مهتم', report: 'إبلاغ', speed: 'السرعة', autoScroll: 'التمرير التلقائي', settingsTitle: 'الإعدادات والخصوصية', language: 'اللغة', managePosts: 'إدارة المنشورات', notifications: 'الإشعارات', screenTime: 'وقت الشاشة والرفاهية', privateAccount: 'حساب خاص', comments: 'التعليقات', downloads: 'التنزيلات', likedVideos: 'الفيديوهات المعجب بها', freeSpace: 'تحرير المساحة', helpCenter: 'مركز المساعدة', switchAccount: 'تبديل الحساب', logout: 'تسجيل الخروج', on: 'مفعّل', off: 'معطّل', onlyMe: 'أنت فقط', everyone: 'الجميع', friendsOnly: 'الأصدقاء', nobody: 'لا أحد', savedToast: 'تم الحفظ', clearCacheBtn: 'مسح التخزين المؤقت', confirmLogout: 'تأكيد تسجيل الخروج', searchTitle: 'بحث', searchPlaceholder: 'ابحث عن حساب، وسم أو فيديو...', commentPlaceholder: 'اكتب تعليقاً...', sendComment: 'نشر', noComments: 'لا توجد تعليقات بعد.', publishTitle: 'معاينة قبل النشر', publishBtn: 'نشر' },
+      en: { community: 'Community', following: 'Following', forYou: 'For You', all: 'All', swipeHint: 'Swipe left or right to switch screens', save: 'Save', share: 'Share', more: 'More', caption: 'Post description', friends: 'Friends', followingBtn: 'Following', messageBtn: 'Message', addSound: 'Add sound', messages: 'Messages', create: 'Create', wallet: 'Wallet', followingStat: 'Following', followersStat: 'Followers', likesStat: 'Likes', addBio: '+ Add bio', settings: 'Settings', tabVideos: 'Videos', tabPrivate: 'Private', tabReposts: 'Reposts', tabSaved: 'Favorites', tabLiked: 'Liked', navHome: 'Home', profile: 'Profile', shareTitle: 'Share with', repost: 'Repost', story: 'Story', shareWith: 'Share with', copyLink: 'Copy link', notInterested: 'Not interested', report: 'Report', speed: 'Speed', autoScroll: 'Auto scroll', settingsTitle: 'Settings and privacy', language: 'Language', managePosts: 'Manage posts', notifications: 'Notifications', screenTime: 'Screen time', privateAccount: 'Private account', comments: 'Comments', downloads: 'Downloads', likedVideos: 'Liked videos', freeSpace: 'Free up space', helpCenter: 'Help Center', switchAccount: 'Switch account', logout: 'Log out', on: 'On', off: 'Off', onlyMe: 'Only you', everyone: 'Everyone', friendsOnly: 'Friends', nobody: 'Nobody', savedToast: 'Saved', clearCacheBtn: 'Clear local cache', confirmLogout: 'Confirm log out', searchTitle: 'Search', searchPlaceholder: 'Search creators, tags or videos...', commentPlaceholder: 'Write a comment...', sendComment: 'Post', noComments: 'No comments yet.', publishTitle: 'Preview before publishing', publishBtn: 'Publish' },
+      it: { community: 'Community', following: 'Seguiti', forYou: 'Per te', all: 'Tutto', swipeHint: 'Scorri a sinistra o a destra per cambiare schermata', save: 'Salva', share: 'Condividi', more: 'Altro', caption: 'Descrizione del post', friends: 'Amici', followingBtn: 'Seguito', messageBtn: 'Messaggio', addSound: 'Aggiungi suono', messages: 'Messaggi', create: 'Crea', wallet: 'Portafoglio', followingStat: 'Seguiti', followersStat: 'Follower', likesStat: 'Mi piace', addBio: '+ Aggiungi bio', settings: 'Impostazioni', tabVideos: 'Video', tabPrivate: 'Privato', tabReposts: 'Repost', tabSaved: 'Preferiti', tabLiked: 'Piaciuti', navHome: 'Home', profile: 'Profilo', shareTitle: 'Condividi con', repost: 'Ripubblica', story: 'Storia', shareWith: 'Condividi con', copyLink: 'Copia link', notInterested: 'Non mi interessa', report: 'Segnala', speed: 'Velocità', autoScroll: 'Scorrimento automatico', settingsTitle: 'Impostazioni e privacy', language: 'Lingua', managePosts: 'Gestisci post', notifications: 'Notifiche', screenTime: 'Tempo di utilizzo', privateAccount: 'Account privato', comments: 'Commenti', downloads: 'Download', likedVideos: 'Video piaciuti', freeSpace: 'Libera spazio', helpCenter: 'Centro assistenza', switchAccount: 'Cambia account', logout: 'Esci', on: 'Attivo', off: 'Disattivo', onlyMe: 'Solo tu', everyone: 'Tutti', friendsOnly: 'Amici', nobody: 'Nessuno', savedToast: 'Salvato', clearCacheBtn: 'Svuota cache locale', confirmLogout: 'Conferma uscita', searchTitle: 'Ricerca', searchPlaceholder: 'Cerca creator, tag o video...', commentPlaceholder: 'Scrivi un commento...', sendComment: 'Pubblica', noComments: 'Nessun commento.', publishTitle: 'Anteprima prima della pubblicazione', publishBtn: 'Pubblica' }
+    };
+
+    const appRoot = document.getElementById('appRoot'), langSelect = document.getElementById('langSelect');
+    const t = (key) => (i18n[state.lang] && i18n[state.lang][key]) || i18n.fr[key] || key;
+
+    function syncAvatars() {
+      const avatarBtn = document.getElementById('profileAvatarBtn');
+      const initials = document.getElementById('profileAvatarInitials');
+      const feedAvatar = document.getElementById('feedAvatar');
+      if (state.avatarDataUrl) {
+        avatarBtn.style.backgroundImage = `url('${state.avatarDataUrl}')`;
+        initials.style.display = 'none';
+        feedAvatar.style.backgroundImage = `url('${state.avatarDataUrl}')`;
+        feedAvatar.textContent = '';
+      } else {
+        avatarBtn.style.backgroundImage = '';
+        initials.style.display = 'grid';
+        feedAvatar.style.backgroundImage = '';
+        feedAvatar.textContent = 'P15';
+      }
+    }
+
+    function syncProfileHeader() {
+      document.getElementById('profileDisplayName').textContent = `${state.activeAccount.name} ▾`;
+      document.getElementById('profileHandle').textContent = state.auth.email || state.activeAccount.handle;
+      document.getElementById('profileBioText').textContent = state.bio || '';
+      syncAvatars();
+    }
+
+    const avatarFileInput = document.getElementById('avatarFileInput');
+    document.getElementById('profileAvatarBtn').addEventListener('click', () => avatarFileInput.click());
+    avatarFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.avatarDataUrl = String(reader.result || '');
+        saveState(); syncAvatars(); showToast(t('savedToast'));
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function syncSettingsMeta() {
+      const s = state.settings;
+      document.getElementById('metaPrivate').textContent = `${s.privateAccount ? t('on') : t('off')} ›`;
+      document.getElementById('metaDownloads').textContent = `${s.downloadsEnabled ? t('on') : t('off')} ›`;
+      const commentMap = { everyone: t('everyone'), friends: t('friendsOnly'), nobody: t('nobody') };
+      document.getElementById('metaComments').textContent = `${commentMap[s.commentsScope] || t('everyone')} ›`;
+      const likedMap = { onlyMe: t('onlyMe'), friends: t('friendsOnly'), everyone: t('everyone') };
+      document.getElementById('metaLikedVideos').textContent = `${likedMap[s.likedVisibility] || t('onlyMe')} ›`;
+      document.getElementById('metaScreenTime').textContent = `${s.screenLimitMin} min ›`;
+      const notifCount = [s.notifLikes, s.notifComments, s.notifFollowers, s.notifDirect].filter(Boolean).length;
+      document.getElementById('metaNotifications').textContent = `${notifCount}/4 ›`;
+    }
+    function applyLang(lang) {
+      state.lang = i18n[lang] ? lang : 'fr';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      appRoot.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      langSelect.value = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      syncSettingsMeta(); syncProfileHeader(); saveState();
+    }
+    langSelect.addEventListener('change', (e) => applyLang(e.target.value));
+
+    const pager = document.getElementById('pager'), pagerTrack = document.getElementById('pagerTrack');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const backdrops = [document.getElementById('detailBackdrop'), document.getElementById('shareBackdrop'), document.getElementById('walletBackdrop'), document.getElementById('settingsBackdrop')];
+
+    const camVideo = document.getElementById('camVideo'), feedVideo = document.getElementById('feedVideo');
+    const feedProgressBar = document.getElementById('feedProgressBar');
+    let camStream = null, camFacing = 'user', mediaRecorder = null, recordedChunks = [], recInterval = null, recSeconds = 0, currentObjectUrl = '', activePostIdx = 0;
+
+    feedVideo.addEventListener('timeupdate', () => {
+      if (!feedVideo.duration) return;
+      feedProgressBar.style.width = `${(feedVideo.currentTime / feedVideo.duration) * 100}%`;
+    });
+    document.getElementById('muteToggleBtn').addEventListener('click', (e) => {
+      feedVideo.muted = !feedVideo.muted;
+      e.currentTarget.textContent = feedVideo.muted ? '🔇' : '🔊';
+    });
+
+    async function startCamera(withAudio = false) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      stopCamera();
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: withAudio });
+        camVideo.srcObject = camStream;
+        camVideo.classList.toggle('mirror', camFacing === 'user');
+        camVideo.classList.add('active');
+      } catch { camVideo.classList.remove('active'); }
+    }
+    function stopCamera() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') { try { mediaRecorder.stop(); } catch {} }
+      if (camStream) { camStream.getTracks().forEach((tr) => tr.stop()); camStream = null; }
+      camVideo.classList.remove('active');
+    }
+
+    function setTrackIndex(idx, animate = true) {
+      const w = pager.clientWidth || 1;
+      pagerTrack.classList.toggle('dragging', !animate);
+      pagerTrack.style.transform = `translate3d(${-idx * w}px, 0, 0)`;
+    }
+    function goToScreen(index, pushHist = true) {
+      const idx = Math.max(0, Math.min(4, Number(index) || 0));
+      state.screen = idx; saveState(); setTrackIndex(idx, true);
+      navBtns.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.go) === idx));
+      if (idx === 2) { startCamera(true); feedVideo.pause(); }
+      else { stopCamera(); if (idx === 0 && feedVideo.src) feedVideo.play().catch(() => {}); else feedVideo.pause(); }
+      if (pushHist) { try { history.pushState({ screen: idx, sheet: null }, '', `#screen-${idx}`); } catch {} }
+    }
+
+    let touchStartX = 0, touchStartY = 0, touchTracking = false, touchHorizontal = false;
+    pager.addEventListener('touchstart', (e) => {
+      if (e.target.closest('input, textarea, select, video, .backdrop')) return;
+      const t0 = e.touches[0];
+      touchStartX = t0.clientX; touchStartY = t0.clientY;
+      touchTracking = true; touchHorizontal = false;
+      pagerTrack.classList.add('dragging');
+    }, { passive: true });
+    pager.addEventListener('touchmove', (e) => {
+      if (!touchTracking) return;
+      const t0 = e.touches[0];
+      const dx = t0.clientX - touchStartX, dy = t0.clientY - touchStartY;
+      if (!touchHorizontal) {
+        if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.35) touchHorizontal = true;
+        else if (Math.abs(dy) > 14) { touchTracking = false; setTrackIndex(state.screen, true); return; }
+        else return;
+      }
+      const w = pager.clientWidth || 1;
+      pagerTrack.style.transform = `translate3d(${-state.screen * w + Math.max(-w * 0.45, Math.min(w * 0.45, dx))}px, 0, 0)`;
+    }, { passive: true });
+    pager.addEventListener('touchend', (e) => {
+      if (!touchTracking) return;
+      touchTracking = false;
+      const t0 = e.changedTouches[0];
+      const dx = t0.clientX - touchStartX, w = pager.clientWidth || 1;
+      if (touchHorizontal && Math.abs(dx) > Math.min(64, w * 0.15)) goToScreen(dx < 0 ? state.screen + 1 : state.screen - 1, true);
+      else setTrackIndex(state.screen, true);
+    });
+
+    const feedCanvas = document.getElementById('feedCanvas'), heartBurst = document.getElementById('heartBurst');
+    let lastTap = 0;
+    feedCanvas.addEventListener('click', (e) => {
+      if (e.target.closest('button, video')) return;
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        const rect = feedCanvas.getBoundingClientRect();
+        heartBurst.style.left = `${e.clientX - rect.left}px`;
+        heartBurst.style.top = `${e.clientY - rect.top}px`;
+        heartBurst.classList.add('show');
+        setTimeout(() => heartBurst.classList.remove('show'), 420);
+        state.likes += 1; syncCounters(); saveState();
+      }
+      lastTap = now;
+    });
+
+    function openSheet(backdrop) {
+      backdrops.forEach((b) => b.classList.remove('open'));
+      backdrop.classList.add('open');
+      try { history.pushState({ screen: state.screen, sheet: backdrop.id }, '', `#sheet-${backdrop.id}`); } catch {}
+    }
+    function closeAllSheets() { backdrops.forEach((b) => b.classList.remove('open')); showSettingsMain(); }
+    window.addEventListener('popstate', (event) => {
+      if (backdrops.some((b) => b.classList.contains('open'))) {
+        if (settingsSubView.style.display === 'block') { showSettingsMain(); return; }
+        closeAllSheets(); return;
+      }
+      goToScreen(event.state && typeof event.state.screen === 'number' ? event.state.screen : Math.max(0, state.screen - 1), false);
+    });
+
+    navBtns.forEach((btn) => btn.addEventListener('click', () => goToScreen(Number(btn.dataset.go), true)));
+    document.querySelector('.plus-btn').addEventListener('click', () => goToScreen(2, true));
+    document.getElementById('closeCam').addEventListener('click', () => goToScreen(0, true));
+
+    function openLiveRoom(hostName, initialViewers) {
+      let viewers = Number(initialViewers) || 128;
+      openDetail(`● LIVE · ${hostName}`, `
+        <div class="card-group" style="padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="badge">● ${hostName}</span>
+            <strong id="liveViewers">👁 ${viewers}</strong>
+          </div>
+          <div id="liveFeed" style="max-height:150px;overflow-y:auto;margin-bottom:10px;">
+            <div class="comment-item"><strong>@${hostName.toLowerCase().replace(/\s+/g,'_')}:</strong> Bienvenue dans le LIVE !</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="liveInput" class="text-input" type="text" placeholder="..." style="margin:0;" />
+            <button type="button" class="pill-btn" id="sendLiveBtn">➤</button>
+          </div>
+        </div>
+      `);
+      const liveFeed = document.getElementById('liveFeed'), liveInput = document.getElementById('liveInput');
+      document.getElementById('sendLiveBtn').addEventListener('click', () => {
+        const val = liveInput.value.trim(); if (!val) return;
+        liveFeed.innerHTML += `<div class="comment-item"><strong>${state.activeAccount.handle}:</strong> ${val}</div>`;
+        liveInput.value = ''; viewers += 1;
+        document.getElementById('liveViewers').textContent = `👁 ${viewers}`;
+      });
+    }
+
+    document.getElementById('liveBtn').addEventListener('click', () => openLiveRoom('PULSE15 Studio', 342));
+    document.querySelectorAll('#liveCreatorsRow [data-live-host]').forEach((el) => {
+      el.addEventListener('click', () => openLiveRoom(el.dataset.liveHost, el.dataset.liveViewers));
+    });
+
+    document.getElementById('openAuthBtn').addEventListener('click', () => {
+      const signedIn = Boolean(state.auth.accessToken);
+      openDetail('Compte / Login', `
+        <div class="card-group" style="padding:14px;">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+            ${signedIn ? `Connecté: <strong>${state.auth.email}</strong>` : 'Supabase Auth (Email + Mot de passe)'}
+          </div>
+          <input id="authEmail" class="text-input" type="email" placeholder="email@example.com" value="${state.auth.email || ''}" />
+          <input id="authPassword" class="text-input" type="password" placeholder="Mot de passe (6+)" />
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="pill-btn" id="loginBtn" style="flex:1;">Connexion</button>
+            <button type="button" class="btn-outline" id="signupBtn" style="flex:1;">Créer compte</button>
+          </div>
+          ${signedIn ? `<button type="button" class="pill-btn danger" id="signoutAuthBtn" style="margin-top:10px;">Déconnexion</button>` : ''}
+        </div>
+      `);
+      document.getElementById('loginBtn').addEventListener('click', async () => {
+        try {
+          const email = document.getElementById('authEmail').value.trim();
+          const password = document.getElementById('authPassword').value;
+          const data = await supabaseAuthRequest('/token?grant_type=password', { email, password });
+          state.auth = { email, accessToken: data.access_token || '' };
+          saveState(); syncProfileHeader(); closeAllSheets(); showToast('Connexion ✓');
+        } catch (err) { showToast(err.message); }
+      });
+      document.getElementById('signupBtn').addEventListener('click', async () => {
+        try {
+          const email = document.getElementById('authEmail').value.trim();
+          const password = document.getElementById('authPassword').value;
+          await supabaseAuthRequest('/signup', { email, password });
+          state.auth.email = email; saveState(); syncProfileHeader(); showToast('Vérifiez votre email ✓');
+        } catch (err) { showToast(err.message); }
+      });
+      document.getElementById('signoutAuthBtn')?.addEventListener('click', () => {
+        state.auth = { email: '', accessToken: '' };
+        saveState(); syncProfileHeader(); closeAllSheets(); showToast('Déconnecté');
+      });
+    });
+
+    async function openPublishPreview(blob, defaultTitle) {
+      const thumb = await captureThumbnailFromBlob(blob);
+      const previewUrl = blob ? URL.createObjectURL(blob) : '';
+      openDetail(t('publishTitle'), `
+        <div class="card-group" style="padding:14px;">
+          ${previewUrl ? `<video src="${previewUrl}" controls playsinline style="width:100%;max-height:220px;border-radius:12px;background:#000;margin-bottom:10px;"></video>` : ''}
+          <input id="pubCaptionInput" class="text-input" type="text" value="${defaultTitle}" />
+          <select id="pubVisSelect" class="text-input">
+            <option value="public">🌐 Public</option>
+            <option value="private">🔒 Privé</option>
+          </select>
+          <button type="button" class="pill-btn" id="confirmPublishBtn" style="width:100%;">${t('publishBtn')}</button>
+        </div>
+      `);
+      document.getElementById('confirmPublishBtn').addEventListener('click', async () => {
+        const id = Date.now();
+        const title = (document.getElementById('pubCaptionInput').value || defaultTitle).trim();
+        const visibility = document.getElementById('pubVisSelect').value;
+        if (blob) await saveVideoBlob(id, blob);
+        state.posts.unshift({ id, title, views: 1, visibility, thumb, hasBlob: Boolean(blob) });
+        saveState(); renderProfileGrid(); closeAllSheets();
+        await playPostById(id); goToScreen(0, true); showToast(t('savedToast'));
+      });
+    }
+
+    async function playPostById(id) {
+      const idx = state.posts.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+      activePostIdx = idx;
+      const post = state.posts[idx];
+      document.getElementById('feedCaption').textContent = post.title;
+      if (post.hasBlob) {
+        const blob = await getVideoBlob(id);
+        if (blob) {
+          if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = URL.createObjectURL(blob);
+          feedVideo.src = currentObjectUrl;
+          feedVideo.playbackRate = parseFloat(state.speed) || 1;
+          feedVideo.classList.add('active');
+          feedVideo.play().catch(() => {});
+          return;
+        }
+      }
+      feedVideo.classList.remove('active');
+      showToast(post.title);
+    }
+
+    document.getElementById('prevFeedBtn').addEventListener('click', () => {
+      if (!state.posts.length) return;
+      activePostIdx = (activePostIdx - 1 + state.posts.length) % state.posts.length;
+      playPostById(state.posts[activePostIdx].id);
+    });
+    document.getElementById('nextFeedBtn').addEventListener('click', () => {
+      if (!state.posts.length) return;
+      activePostIdx = (activePostIdx + 1) % state.posts.length;
+      playPostById(state.posts[activePostIdx].id);
+    });
+
+    const shutterBtn = document.getElementById('shutterBtn'), recBadge = document.getElementById('recBadge'), recTimer = document.getElementById('recTimer');
+    async function toggleRecording() {
+      const mode = document.querySelector('#camLengths button.active')?.dataset.len || '60s';
+      if (mode === 'photo') {
+        camTint.style.background = 'rgba(255,255,255,0.75)';
+        setTimeout(() => { camTint.style.background = 'transparent'; }, 140);
+        showToast('Photo ✓'); return;
+      }
+      if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); return; }
+      if (!camStream) await startCamera(true);
+      if (camStream && typeof MediaRecorder !== 'undefined') {
+        recordedChunks = [];
+        try { mediaRecorder = new MediaRecorder(camStream); } catch { openPublishPreview(null, `Vidéo ${mode}`); return; }
+        mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data); };
+        mediaRecorder.onstop = () => {
+          clearInterval(recInterval); recBadge.classList.remove('show'); shutterBtn.classList.remove('recording');
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          openPublishPreview(blob.size > 0 ? blob : null, `Pulse ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+        };
+        mediaRecorder.start(); recSeconds = 0; recTimer.textContent = '00:00';
+        recBadge.classList.add('show'); shutterBtn.classList.add('recording');
+        recInterval = setInterval(() => {
+          recSeconds += 1;
+          recTimer.textContent = `${String(Math.floor(recSeconds / 60)).padStart(2, '0')}:${String(recSeconds % 60).padStart(2, '0')}`;
+        }, 1000);
+      } else { openPublishPreview(null, 'Vidéo locale'); }
+    }
+    shutterBtn.addEventListener('click', toggleRecording);
+
+    const camTint = document.getElementById('camTint'), camGrid = document.getElementById('camGrid');
+    const speeds = ['1x', '2x', '0.5x'], timers = ['0s', '3s', '10s'];
+    let speedIdx = 0, timerIdx = 0, beautyOn = false, flashOn = false;
+    document.getElementById('flipCamBtn').addEventListener('click', () => { camFacing = camFacing === 'user' ? 'environment' : 'user'; startCamera(true); });
+    document.getElementById('camSpeedBtn').addEventListener('click', () => { speedIdx = (speedIdx + 1) % speeds.length; document.getElementById('camSpeedLabel').textContent = speeds[speedIdx]; });
+    document.getElementById('camTimerBtn').addEventListener('click', () => { timerIdx = (timerIdx + 1) % timers.length; document.getElementById('camTimerLabel').textContent = timers[timerIdx]; });
+    document.getElementById('camGridBtn').addEventListener('click', (e) => { camGrid.classList.toggle('show'); e.currentTarget.classList.toggle('active', camGrid.classList.contains('show')); });
+    document.getElementById('camFlashBtn').addEventListener('click', (e) => { flashOn = !flashOn; e.currentTarget.classList.toggle('active', flashOn); camTint.style.background = flashOn ? 'rgba(255,248,225,0.22)' : 'transparent'; });
+    document.getElementById('camBeautyBtn').addEventListener('click', (e) => { beautyOn = !beautyOn; e.currentTarget.classList.toggle('active', beautyOn); camTint.style.backdropFilter = beautyOn ? 'brightness(1.06) contrast(0.96)' : 'none'; });
+
+    const camFileInput = document.getElementById('camFileInput');
+    document.getElementById('camGalleryBtn').addEventListener('click', () => camFileInput.click());
+    camFileInput.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (f.type.startsWith('video/')) openPublishPreview(f, f.name);
+      else if (f.type.startsWith('image/')) {
+        const img = document.getElementById('camThumbImg'); img.src = URL.createObjectURL(f); img.style.display = 'block';
+        document.getElementById('camThumbText').style.display = 'none'; showToast(f.name);
+      }
+    });
+
+    document.getElementById('camSoundBtn').addEventListener('click', () => openDetail(t('addSound'), `<div class="card-group"><button type="button" class="list-row" onclick="showToast('Pulse Beat #1');closeAllSheets();"><span>♪ Pulse Beat #1</span><span>0:15</span></button></div>`));
+    document.getElementById('camEffectsBtn').addEventListener('click', () => openDetail('FX', `<div class="share-apps"><button type="button" class="app-pill" onclick="camTint.style.background='rgba(254,44,85,0.18)';closeAllSheets();">Neon Rose</button><button type="button" class="app-pill" onclick="camTint.style.background='transparent';closeAllSheets();">Normal</button></div>`));
+    document.querySelectorAll('#camLengths button').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('#camLengths button').forEach((x) => x.classList.remove('active')); b.classList.add('active'); }));
+    document.querySelectorAll('#camDockModes button').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('#camDockModes button').forEach((x) => x.classList.remove('active')); b.classList.add('active'); }));
+
+    const feedTitle = document.getElementById('feedTitle');
+    document.querySelectorAll('.top-tabs button[data-feed]').forEach((btn) => btn.addEventListener('click', () => {
+      document.querySelectorAll('.top-tabs button[data-feed]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active'); feedTitle.textContent = btn.textContent;
+    }));
+
+    const likeBtn = document.getElementById('likeBtn'), commentBtn = document.getElementById('commentBtn'), saveBtn = document.getElementById('saveBtn');
+    function syncCounters() {
+      document.getElementById('likeCount').textContent = state.likes;
+      document.getElementById('commentCount').textContent = state.commentsList.length;
+      saveBtn.classList.toggle('active', state.saved);
+    }
+    likeBtn.addEventListener('click', () => { state.likes += 1; syncCounters(); saveState(); });
+    saveBtn.addEventListener('click', () => { state.saved = !state.saved; syncCounters(); saveState(); });
+
+    function renderCommentsList() {
+      const box = document.getElementById('commentsBox');
+      if (!box) return;
+      box.innerHTML = state.commentsList.length ? state.commentsList.map((c) => `<div class="comment-item">${c}</div>`).join('') : `<div style="color:var(--muted);font-size:13px;">${t('noComments')}</div>`;
+    }
+    commentBtn.addEventListener('click', () => {
+      openDetail(t('comments'), `<div class="card-group" style="padding:12px;margin-bottom:10px;"><input id="commentInput" class="text-input" type="text" placeholder="${t('commentPlaceholder')}" style="margin-bottom:8px;" /><button type="button" class="pill-btn" id="sendCommentBtn" style="width:100%;">${t('sendComment')}</button></div><div id="commentsBox"></div>`);
+      renderCommentsList();
+      const input = document.getElementById('commentInput');
+      const send = () => { const val = input.value.trim(); if (!val) return; state.commentsList.unshift(val); saveState(); syncCounters(); input.value = ''; renderCommentsList(); };
+      document.getElementById('sendCommentBtn').addEventListener('click', send);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+      setTimeout(() => input.focus(), 80);
+    });
+
+    const detailBackdrop = document.getElementById('detailBackdrop'), detailTitle = document.getElementById('detailTitle'), detailBody = document.getElementById('detailBody');
+    function openDetail(title, html) { detailTitle.textContent = title; detailBody.innerHTML = html; openSheet(detailBackdrop); }
+
+    document.getElementById('openSearchBtn').addEventListener('click', () => {
+      openDetail(t('searchTitle'), `<div class="card-group" style="padding:12px;"><input id="searchInput" class="text-input" type="search" placeholder="${t('searchPlaceholder')}" style="margin-bottom:8px;" /><div id="searchResults" class="share-apps"></div></div>`);
+      const input = document.getElementById('searchInput'), results = document.getElementById('searchResults');
+      const items = ['@pulse15_studio', 'Alex Martin', 'Samira Ben', 'Pulse Club', '#trending', '#live'];
+      const render = (q) => {
+        const clean = q.trim().toLowerCase();
+        const matches = clean ? items.filter((x) => x.toLowerCase().includes(clean)) : items;
+        results.innerHTML = matches.map((m) => `<button type="button" class="app-pill" onclick="showToast('${m}')">${m}</button>`).join('');
+      };
+      render(''); input.addEventListener('input', () => render(input.value)); setTimeout(() => input.focus(), 80);
+    });
+
+    document.getElementById('editBioBtn').addEventListener('click', () => {
+      openDetail(t('addBio'), `<div class="card-group" style="padding:14px;"><textarea id="bioInput" class="text-input" rows="3">${state.bio}</textarea><button type="button" class="pill-btn" id="saveBioBtn" style="width:100%;">${t('savedToast')}</button></div>`);
+      document.getElementById('saveBioBtn').addEventListener('click', () => { state.bio = document.getElementById('bioInput').value.trim(); syncProfileHeader(); saveState(); closeAllSheets(); showToast(t('savedToast')); });
+    });
+
+    function openChatWith(who) {
+      if (!Array.isArray(state.chats[who])) state.chats[who] = [{ from: 'them', text: 'Salut 👋', time: 'now' }];
+      openDetail(`Chat · ${who}`, `
+        <div id="chatBox" style="max-height:240px;overflow-y:auto;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="chatInput" class="text-input" type="text" placeholder="..." style="margin:0;" />
+          <button type="button" class="pill-btn" id="sendChatBtn">➤</button>
+        </div>
+      `);
+      const renderChat = () => {
+        const box = document.getElementById('chatBox');
+        if (!box) return;
+        box.innerHTML = state.chats[who].map((m) => `<div class="chat-bubble ${m.from === 'me' ? 'me' : 'them'}">${m.text}<br><small style="opacity:0.65;font-size:10px;">${m.time}</small></div>`).join('');
+        box.scrollTop = box.scrollHeight;
+      };
+      renderChat();
+      const input = document.getElementById('chatInput');
+      const send = () => {
+        const val = input.value.trim(); if (!val) return;
+        state.chats[who].push({ from: 'me', text: val, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+        saveState(); input.value = ''; renderChat();
+      };
+      document.getElementById('sendChatBtn').addEventListener('click', send);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+      setTimeout(() => input.focus(), 80);
+    }
+
+    document.querySelectorAll('[data-person]').forEach((el) => el.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      openChatWith(el.dataset.person);
+    }));
+    document.querySelectorAll('.follow-toggle').forEach((btn) => btn.addEventListener('click', () => { btn.classList.toggle('active'); btn.textContent = btn.classList.contains('active') ? `${t('followingBtn')} ✓` : t('followingBtn'); }));
+    document.querySelectorAll('[data-open-chat]').forEach((btn) => btn.addEventListener('click', () => openChatWith(btn.dataset.openChat)));
+    document.getElementById('openFollowingList').addEventListener('click', () => openDetail(`${t('followingStat')} (743)`, `<div class="card-group"><div class="list-row"><strong>Pulse 15 Official</strong><span>›</span></div></div>`));
+    document.getElementById('openFollowersList').addEventListener('click', () => openDetail(`${t('followersStat')} (49)`, `<div class="card-group"><div class="list-row"><strong>Samira Ben</strong><span>›</span></div></div>`));
+    document.getElementById('openLikesList').addEventListener('click', () => openDetail(`${t('likesStat')} (5)`, `<div class="card-group" style="padding:14px;">5</div>`));
+
+    document.getElementById('closeDetail').addEventListener('click', closeAllSheets);
+    document.getElementById('shareBtn').addEventListener('click', () => openSheet(document.getElementById('shareBackdrop')));
+    document.getElementById('moreBtn').addEventListener('click', () => openSheet(document.getElementById('shareBackdrop')));
+    document.getElementById('closeShare').addEventListener('click', closeAllSheets);
+    document.getElementById('openWalletBtn').addEventListener('click', () => openSheet(document.getElementById('walletBackdrop')));
+    document.getElementById('closeWallet').addEventListener('click', closeAllSheets);
+    ['openSettingsBtn', 'openSettingsBtn2'].forEach((id) => document.getElementById(id).addEventListener('click', () => { showSettingsMain(); openSheet(document.getElementById('settingsBackdrop')); }));
+    document.getElementById('closeSettings').addEventListener('click', closeAllSheets);
+
+    const settingsMainView = document.getElementById('settingsMainView'), settingsSubView = document.getElementById('settingsSubView'), settingsBackBtn = document.getElementById('settingsBackBtn'), settingsHeaderTitle = document.getElementById('settingsHeaderTitle');
+    function showSettingsMain() { settingsMainView.style.display = 'block'; settingsSubView.style.display = 'none'; settingsBackBtn.style.display = 'none'; settingsHeaderTitle.textContent = t('settingsTitle'); syncSettingsMeta(); }
+    settingsBackBtn.addEventListener('click', showSettingsMain);
+
+    function openSettingPage(page) {
+      settingsMainView.style.display = 'none'; settingsSubView.style.display = 'block'; settingsBackBtn.style.display = 'inline-block';
+      const s = state.settings;
+      if (page === 'managePosts') {
+        settingsHeaderTitle.textContent = t('managePosts');
+        settingsSubView.innerHTML = `<div class="card-group">${state.posts.map((p) => `<div class="list-row"><div><strong>${p.title}</strong><br><small style="color:var(--muted);">${p.views} · ${p.visibility}</small></div><div style="display:flex;gap:6px;"><button type="button" class="btn-outline" data-vis-id="${p.id}">${p.visibility === 'public' ? '🔒' : '🌐'}</button><button type="button" class="btn-outline" data-del-id="${p.id}">🗑</button></div></div>`).join('') || '<div class="list-row">—</div>'}</div>`;
+        settingsSubView.querySelectorAll('[data-vis-id]').forEach((b) => b.addEventListener('click', () => { const item = state.posts.find((x) => x.id === Number(b.dataset.visId)); if (item) { item.visibility = item.visibility === 'public' ? 'private' : 'public'; saveState(); openSettingPage('managePosts'); } }));
+        settingsSubView.querySelectorAll('[data-del-id]').forEach((b) => b.addEventListener('click', async () => { const id = Number(b.dataset.delId); await deleteVideoBlob(id); state.posts = state.posts.filter((x) => x.id !== id); saveState(); openSettingPage('managePosts'); renderProfileGrid(); }));
+      } else if (page === 'notifications') {
+        settingsHeaderTitle.textContent = t('notifications');
+        settingsSubView.innerHTML = `<div class="card-group"><div class="list-row"><span>${t('likesStat')}</span><button type="button" class="switch ${s.notifLikes ? 'on' : ''}" data-toggle="notifLikes"></button></div><div class="list-row"><span>${t('comments')}</span><button type="button" class="switch ${s.notifComments ? 'on' : ''}" data-toggle="notifComments"></button></div><div class="list-row"><span>${t('followersStat')}</span><button type="button" class="switch ${s.notifFollowers ? 'on' : ''}" data-toggle="notifFollowers"></button></div><div class="list-row"><span>${t('messages')}</span><button type="button" class="switch ${s.notifDirect ? 'on' : ''}" data-toggle="notifDirect"></button></div></div>`;
+      } else if (page === 'screenTime') {
+        settingsHeaderTitle.textContent = t('screenTime');
+        settingsSubView.innerHTML = `<div class="card-group" style="padding:14px;"><div style="font-weight:700;margin-bottom:10px;">${s.screenLimitMin} min / jour</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${[30, 60, 90, 120].map((m) => `<button type="button" class="btn-outline" style="${s.screenLimitMin === m ? 'background:#111;color:#fff;' : ''}" data-limit="${m}">${m} min</button>`).join('')}</div></div>`;
+      } else if (page === 'privateAccount') {
+        settingsHeaderTitle.textContent = t('privateAccount');
+        settingsSubView.innerHTML = `<div class="card-group"><div class="list-row"><span>${t('privateAccount')}</span><button type="button" class="switch ${s.privateAccount ? 'on' : ''}" data-toggle="privateAccount"></button></div></div>`;
+      } else if (page === 'comments') {
+        settingsHeaderTitle.textContent = t('comments');
+        settingsSubView.innerHTML = `<div class="card-group">${[['everyone', t('everyone')], ['friends', t('friendsOnly')], ['nobody', t('nobody')]].map(([val, label]) => `<button type="button" class="list-row" data-comments="${val}"><span>${label}</span><span>${s.commentsScope === val ? '✓' : ''}</span></button>`).join('')}</div>`;
+      } else if (page === 'downloads') {
+        settingsHeaderTitle.textContent = t('downloads');
+        settingsSubView.innerHTML = `<div class="card-group"><div class="list-row"><span>${t('downloads')}</span><button type="button" class="switch ${s.downloadsEnabled ? 'on' : ''}" data-toggle="downloadsEnabled"></button></div></div>`;
+      } else if (page === 'likedVideos') {
+        settingsHeaderTitle.textContent = t('likedVideos');
+        settingsSubView.innerHTML = `<div class="card-group">${[['onlyMe', t('onlyMe')], ['friends', t('friendsOnly')], ['everyone', t('everyone')]].map(([val, label]) => `<button type="button" class="list-row" data-likedvis="${val}"><span>${label}</span><span>${s.likedVisibility === val ? '✓' : ''}</span></button>`).join('')}</div>`;
+      } else if (page === 'freeSpace') {
+        settingsHeaderTitle.textContent = t('freeSpace');
+        settingsSubView.innerHTML = `<div class="card-group" style="padding:14px;"><button type="button" class="pill-btn" id="doClearCacheBtn" style="width:100%;">${t('clearCacheBtn')}</button></div>`;
+        document.getElementById('doClearCacheBtn').addEventListener('click', async () => { if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); } showToast(t('savedToast')); showSettingsMain(); });
+      } else if (page === 'helpCenter') {
+        settingsHeaderTitle.textContent = t('helpCenter');
+        settingsSubView.innerHTML = `<div class="card-group"><div class="list-row"><span>PULSE15</span><span>v12 Pro</span></div></div>`;
+      } else if (page === 'switchAccount') {
+        settingsHeaderTitle.textContent = t('switchAccount');
+        const accounts = [{ name: 'Pulse 15', handle: '@pulse15_user' }, { name: 'Pulse Studio', handle: '@pulse15_studio' }];
+        settingsSubView.innerHTML = `<div class="card-group">${accounts.map((acc) => `<button type="button" class="list-row" data-switch-acc="${acc.handle}" data-switch-name="${acc.name}"><div><strong>${acc.name}</strong><br><small style="color:var(--muted);">${acc.handle}</small></div><span>${state.activeAccount.handle === acc.handle ? '✓' : ''}</span></button>`).join('')}</div>`;
+      } else if (page === 'logout') {
+        settingsHeaderTitle.textContent = t('logout');
+        settingsSubView.innerHTML = `<div class="card-group" style="padding:14px;"><button type="button" class="pill-btn danger" id="confirmLogoutBtn">${t('confirmLogout')}</button></div>`;
+        document.getElementById('confirmLogoutBtn').addEventListener('click', () => { try { localStorage.removeItem(STORAGE_KEY); } catch {} location.reload(); });
+      }
+
+      settingsSubView.querySelectorAll('[data-toggle]').forEach((btn) => btn.addEventListener('click', () => { const k = btn.dataset.toggle; state.settings[k] = !state.settings[k]; btn.classList.toggle('on', state.settings[k]); saveState(); syncSettingsMeta(); }));
+      settingsSubView.querySelectorAll('[data-limit]').forEach((btn) => btn.addEventListener('click', () => { state.settings.screenLimitMin = Number(btn.dataset.limit); saveState(); openSettingPage('screenTime'); syncSettingsMeta(); }));
+      settingsSubView.querySelectorAll('[data-comments]').forEach((btn) => btn.addEventListener('click', () => { state.settings.commentsScope = btn.dataset.comments; saveState(); openSettingPage('comments'); syncSettingsMeta(); }));
+      settingsSubView.querySelectorAll('[data-likedvis]').forEach((btn) => btn.addEventListener('click', () => { state.settings.likedVisibility = btn.dataset.likedvis; saveState(); openSettingPage('likedVideos'); syncSettingsMeta(); }));
+      settingsSubView.querySelectorAll('[data-switch-acc]').forEach((btn) => btn.addEventListener('click', () => { state.activeAccount = { name: btn.dataset.switchName, handle: btn.dataset.switchAcc }; saveState(); syncProfileHeader(); showSettingsMain(); }));
+    }
+
+    document.querySelectorAll('[data-setting-page]').forEach((btn) => btn.addEventListener('click', () => openSettingPage(btn.dataset.settingPage)));
+    backdrops.forEach((backdrop) => backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeAllSheets(); }));
+
+    const toast = document.getElementById('toast');
+    function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 1800); }
+    document.querySelectorAll('[data-toast]').forEach((el) => el.addEventListener('click', () => showToast(el.dataset.toast)));
+    document.getElementById('copyLinkBtn').addEventListener('click', () => { navigator.clipboard?.writeText(location.href).catch(() => {}); showToast(t('copyLink')); });
+
+    const speedBadge = document.getElementById('speedBadge');
+    function applySpeed(val) { state.speed = val; speedBadge.textContent = val; if (feedVideo) feedVideo.playbackRate = parseFloat(val) || 1; document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('active', b.dataset.speed === val)); saveState(); }
+    document.querySelectorAll('.speed-btn').forEach((btn) => btn.addEventListener('click', () => applySpeed(btn.dataset.speed)));
+
+    const autoScrollState = document.getElementById('autoScrollState');
+    function syncAutoScroll() { autoScrollState.textContent = state.autoScroll ? 'ON' : 'OFF'; }
+    document.getElementById('autoScrollToggle').addEventListener('click', () => { state.autoScroll = !state.autoScroll; syncAutoScroll(); saveState(); });
+
+    const profileGrid = document.getElementById('profileGrid');
+    let activeProfileTab = 'videos';
+    function renderProfileGrid() {
+      if (activeProfileTab === 'videos') {
+        profileGrid.innerHTML = state.posts.map((p) => `<div class="video-tile" data-play-post="${p.id}" style="${p.thumb ? `background-image:url('${p.thumb}')` : ''}">▶ ${p.views}</div>`).join('');
+        profileGrid.querySelectorAll('[data-play-post]').forEach((tile) => tile.addEventListener('click', async () => {
+          await playPostById(Number(tile.dataset.playPost));
+          goToScreen(0, true);
+        }));
+        return;
+      }
+      const extraSets = { private: ['🔒 12', '🔒 4'], reposts: ['↻ 9', '↻ 21'], saved: ['🔖 64', '🔖 15'], liked: ['♥ 210', '♥ 88', '♥ 19'] };
+      profileGrid.innerHTML = (extraSets[activeProfileTab] || []).map((x) => `<div class="video-tile">${x}</div>`).join('');
+    }
+    document.querySelectorAll('#profileTabs button').forEach((btn) => btn.addEventListener('click', () => { document.querySelectorAll('#profileTabs button').forEach((b) => b.classList.remove('active')); btn.classList.add('active'); activeProfileTab = btn.dataset.tab; renderProfileGrid(); }));
+
+    openVideoDB();
+    applyLang(state.lang); syncCounters(); applySpeed(state.speed); syncAutoScroll(); renderProfileGrid();
+    setTrackIndex(state.screen, false);
+    navBtns.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.go) === state.screen));
+    window.addEventListener('resize', () => setTrackIndex(state.screen, false));
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js').catch(() => {}); });
+    }
+  </script>
+</body>
+</html>
