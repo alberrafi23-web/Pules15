@@ -1,8 +1,0 @@
-{
-  "name": "++15 (PULSE15) v15",
-  "short_name": "PULSE15",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#07070b",
-  "theme_color": "#07070b"
-}
