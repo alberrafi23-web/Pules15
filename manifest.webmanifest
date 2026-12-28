@@ -1,0 +1,19 @@
+{
+  "name": "Pulse15 — La Rue & La Caverne",
+  "short_name": "Pulse15",
+  "description": "Pulse 15 MVP — Espace vidéo vertical et La Caverne (ἀταραξία).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07070b",
+  "theme_color": "#07070b",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
