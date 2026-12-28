@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07070b" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>++15 (PULSE15) v15 — La Rue &amp; La Caverne</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg-obsidian: #07070b; --bg-surface: #0e0e16; --violet-main: #8b5cf6; --violet-bright: #a855f7; --bronze: #b48a4a; --patina: #5a6e66; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: radial-gradient(circle at 20% 10%, #161024 0%, #050508 55%, #030305 100%); color: #f4f4f5; font-family: 'Inter', 'Cairo', sans-serif; height: 100%; overflow: hidden; }
+    html[dir="rtl"] body { font-family: 'Cairo', 'Inter', sans-serif; }
+    .font-editorial { font-family: 'Playfair Display', 'Cairo', Georgia, serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .bottom-nav-tab { border: 1px solid rgba(139, 92, 246, 0.35); background: rgba(14, 14, 22, 0.94); transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .bottom-nav-tab.active { border-color: #a855f7; box-shadow: 0 0 12px rgba(168, 85, 247, 0.35); color: #ffffff; }
+    .violet-solid-btn { background: linear-gradient(135deg, #6d28d9 0%, #a855f7 100%); border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4); transition: transform 0.15s ease; }
+    .violet-solid-btn:active { transform: scale(0.95); }
+    .cord-handle { touch-action: none; user-select: none; cursor: grab; }
+    .braided-cord { width: 6px; height: 30px; border-radius: 999px; background: repeating-linear-gradient(45deg, #a855f7 0px, #a855f7 4px, #4c1d95 4px, #4c1d95 8px, #c084fc 8px, #c084fc 10px); box-shadow: 0 0 10px rgba(168, 85, 247, 0.75); transition: height 0.16s ease; }
+    .cord-tassel { filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.9)); animation: tasselSway 3.4s ease-in-out infinite; transform-origin: top center; }
+    @keyframes tasselSway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+    #culturalLayer { transform: translateY(-100%); opacity: 0; pointer-events: none; box-shadow: 0 30px 90px rgba(139, 92, 246, 0.25); transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease; }
+    #culturalLayer.dragging { transition: none; }
+    #culturalLayer.open { transform: translateY(0%); opacity: 1; pointer-events: auto; }
+    .grain-overlay { background-image: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 55%), radial-gradient(rgba(180, 138, 74, 0.05) 1px, transparent 0); background-size: 100% 100%, 18px 18px; }
+    .feed-snap { scroll-snap-type: y mandatory; overflow-y: scroll; }
+    .feed-item { scroll-snap-align: start; scroll-snap-stop: always; }
+    .vault-card { background: linear-gradient(155deg, #16131f 0%, #0e0e16 58%, #07070b 100%); border: 1px solid rgba(180, 138, 74, 0.36); box-shadow: inset 0 1px 0 rgba(168, 85, 247, 0.14), 0 10px 26px rgba(0, 0, 0, 0.62); }
+    .brass-pill { border: 1px solid rgba(180, 138, 74, 0.5); background: linear-gradient(135deg, rgba(180, 138, 74, 0.15) 0%, rgba(139, 92, 246, 0.12) 100%); color: #ead4aa; }
+    @keyframes lockSnap { 0% { transform: translateY(-6px) scale(1.05); opacity: 0.7; } 55% { transform: translateY(2px) scale(0.97); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+    .lock-snap-anim { animation: lockSnap 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .toast-anim { animation: toastIn 0.22s ease-out forwards; }
+    @keyframes discSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .audio-disc-spin { animation: discSpin 6s linear infinite; }
+    @keyframes popHeart { 0% { transform: scale(1); } 45% { transform: scale(1.26); } 100% { transform: scale(1); } }
+    .heart-pop { animation: popHeart 0.28s ease-out; }
+    .action-rail-btn { width: 44px; height: 44px; border-radius: 9999px; background: rgba(14, 14, 22, 0.72); backdrop-filter: blur(12px); border: 1.5px solid rgba(139, 92, 246, 0.48); display: flex; align-items: center; justify-content: center; transition: transform 0.14s ease, border-color 0.2s ease; }
+    .action-rail-btn:active { transform: scale(0.9); }
+    .action-rail-btn.is-active { border-color: #a855f7; background: rgba(139, 92, 246, 0.26); }
+    details.hidden-acc > summary { list-style: none; cursor: pointer; }
+    details.hidden-acc > summary::-webkit-details-marker { display: none; }
+    .qr-matrix { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; width: 112px; padding: 6px; border-radius: 10px; background: #ffffff; }
+    .qr-cell { width: 100%; aspect-ratio: 1; border-radius: 2px; }
+    #sealFlashOverlay { transition: opacity 0.35s ease; }
+  </style>
+</head>
+<body class="flex items-center justify-center">
+  <div id="appShell" class="relative w-full h-full max-w-[440px] bg-[#07070b] text-zinc-100 flex flex-col overflow-hidden sm:rounded-[34px] sm:h-[94vh] sm:border sm:border-white/15">
+    <header class="relative z-30 shrink-0 px-4 pt-3 pb-2 bg-gradient-to-b from-black/95 via-black/75 to-transparent flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1 select-none"><span class="text-[#a855f7] font-extrabold text-sm">++</span><span class="text-white font-extrabold text-base tracking-tight">15</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-purple-200 font-bold">v15</span></div>
+        <nav class="flex items-center gap-2.5 text-[12px] font-bold">
+          <button type="button" data-top-nav="following" data-i18n="topFollowing" class="top-nav-btn text-white border-b-2 border-white pb-0.5">Suivant</button>
+          <button type="button" data-top-nav="explore" data-i18n="topExplore" class="top-nav-btn text-white/55 border-b-2 border-transparent pb-0.5">Explorer</button>
+          <button type="button" data-top-nav="live" data-i18n="topLive" class="top-nav-btn text-white/55 border-b-2 border-transparent pb-0.5">En direct</button>
+        </nav>
+      </div>
+      <div id="depthCordHandle" class="cord-handle relative z-40 flex items-center gap-2 shrink-0 pl-1" aria-label="ἀταραξία">
+        <span class="font-editorial text-[11px] font-bold text-purple-100/90 tracking-widest">ἀταραξία</span>
+        <div class="flex flex-col items-center -mt-3">
+          <div id="cordLine" class="braided-cord"></div>
+          <svg class="cord-tassel w-5 h-6 -mt-1" viewBox="0 0 24 30" fill="none"><circle cx="12" cy="5" r="4" fill="#a855f7" stroke="#e9d5ff" stroke-width="1.2"/><path d="M9 9L6 26M12 9V28M15 9L18 26" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <main class="relative flex-1 overflow-hidden">
+      <section id="viewFeed" class="layer1-view feed-snap absolute inset-0 no-scrollbar"></section>
+
+      <section id="viewExplore" class="layer1-view hidden absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-4">
+        <input id="exploreSearchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Rechercher un créateur, #tag..." class="w-full bg-[#0e0e16] border border-white/15 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+        <div id="exploreTrendingTags" class="flex flex-wrap gap-2"></div>
+        <div id="exploreGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <section id="viewLive" class="layer1-view hidden absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-3">
+        <div class="rounded-2xl bg-[#0e0e16] border border-[#8b5cf6]/35 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div><h2 class="text-sm font-extrabold text-white" data-i18n="liveRoomsTitle">Directs par spécialité</h2><p class="text-[10px] text-zinc-400" data-i18n="liveRoomsSub">Lecture, éducation, musique, contes &amp; récits</p></div>
+            <button type="button" id="openLiveComposerBtn" class="px-3 py-1.5 rounded-full violet-solid-btn text-[10px] font-bold text-white" data-i18n="startLiveBtn">Lancer</button>
+          </div>
+          <div id="liveSpecialtyChips" class="flex flex-wrap gap-1.5">
+            <button type="button" data-lspec="all" class="lspec-btn px-2.5 py-1 rounded-full border border-[#a855f7] bg-[#8b5cf6]/20 text-[10px] font-bold text-white">Tout</button>
+            <button type="button" data-lspec="lecture" class="lspec-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300" data-i18n="specLecture">Lecture</button>
+            <button type="button" data-lspec="education" class="lspec-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300" data-i18n="specEducation">Éducation</button>
+            <button type="button" data-lspec="musique" class="lspec-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300" data-i18n="specMusic">Musique</button>
+            <button type="button" data-lspec="contes" class="lspec-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300" data-i18n="specStories">Contes &amp; Récits</button>
+          </div>
+        </div>
+        <div id="liveRoomsGrid" class="space-y-2.5"></div>
+      </section>
+
+      <section id="viewActivity" class="layer1-view hidden absolute inset-0 overflow-hidden flex flex-col p-4 pb-3 gap-3">
+        <div class="flex items-center justify-between shrink-0"><h2 class="text-sm font-extrabold text-white" data-i18n="activityTitle">Boîte / DM</h2><span class="px-2 py-0.5 rounded-full bg-[#8b5cf6]/20 border border-[#a855f7]/50 text-[10px] font-bold text-purple-200">2</span></div>
+        <div class="grid grid-cols-2 gap-2 shrink-0">
+          <button type="button" data-inbox-tab="messages" class="inbox-tab-btn py-2 rounded-xl border border-[#a855f7] bg-[#8b5cf6]/20 text-xs font-bold text-white" data-i18n="inboxMessagesTab">Messages (DM)</button>
+          <button type="button" data-inbox-tab="notifications" class="inbox-tab-btn py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-zinc-300" data-i18n="inboxNotifsTab">Notifications</button>
+        </div>
+        <div id="inboxMessagesPanel" class="flex-1 flex flex-col overflow-hidden gap-2.5">
+          <div id="streetThreadsRow" class="shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          <div class="flex-1 flex flex-col rounded-2xl bg-[#0e0e16] border border-white/10 overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between bg-black/30">
+              <div><p id="streetActiveThreadName" class="text-xs font-extrabold text-white">@Amine_Art</p><p class="text-[10px] text-purple-200/80">En ligne</p></div>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <div id="streetChatLog" class="flex-1 p-3 space-y-2.5 overflow-y-auto no-scrollbar"></div>
+            <form id="streetChatForm" class="p-2.5 border-t border-white/10 flex items-center gap-2 bg-black/30">
+              <input id="streetChatInput" type="text" data-i18n-placeholder="dmPlaceholder" placeholder="Écrire un message privé..." class="flex-1 bg-white/5 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+              <button type="submit" class="px-4 py-2 rounded-full border border-[#8b5cf6] text-xs font-bold text-white" data-i18n="sendBtn">Envoyer</button>
+            </form>
+          </div>
+        </div>
+        <div id="inboxNotifsPanel" class="hidden flex-1 overflow-y-auto no-scrollbar space-y-2.5 pb-4"><div id="activityList" class="space-y-2.5"></div></div>
+      </section>
+
+      <section id="viewProfile" class="layer1-view hidden absolute inset-0 overflow-y-auto no-scrollbar pb-6">
+        <div class="px-4 pt-3 pb-4 border-b border-white/10 bg-[#0e0e16] space-y-3">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-black/40 border border-white/10">
+            <div class="flex items-center gap-2 min-w-0"><span id="authStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span><p id="authStatusLabel" class="text-[11px] font-bold text-zinc-200 truncate">Démo locale · @Omar_K</p></div>
+            <button id="openAuthModalBtn" type="button" class="shrink-0 px-3 py-1 rounded-full border border-[#8b5cf6] bg-[#8b5cf6]/15 text-[10px] font-bold text-purple-200" data-i18n="authSwitchBtn">Compte</button>
+          </div>
+
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="profileAvatarWrap" class="w-16 h-16 shrink-0 rounded-full bg-zinc-900 border-2 border-[#a855f7] overflow-hidden flex items-center justify-center font-editorial text-lg font-bold text-white"><span id="profileAvatarInitials">OK</span><img id="profileAvatarImg" src="" alt="Avatar" class="hidden w-full h-full object-cover" /></div>
+              <div class="min-w-0"><h2 id="profileDisplayName" class="text-base font-extrabold text-white truncate">Omar K.</h2><p id="profileHandle" class="text-xs text-zinc-400 truncate">@Omar_K</p><p id="profileLocationLine" class="text-[10px] text-purple-300/80 mt-0.5 truncate">Meknès · Maroc</p></div>
+            </div>
+            <button id="openSettingsBtn" type="button" class="w-9 h-9 shrink-0 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-sm" aria-label="Paramètres">⚙️</button>
+          </div>
+
+          <div class="space-y-1"><p id="profileBioText" class="text-xs text-zinc-200">Créateur visuel &amp; explorateur urbain.</p><a id="profileLinkEl" href="#pulse15" onclick="return false;" class="inline-block text-[11px] font-bold text-[#a855f7] truncate">pulse15.app/@Omar_K</a></div>
+
+          <details class="hidden-acc rounded-2xl bg-black/40 border border-white/10 px-3 py-2">
+            <summary class="text-[11px] font-bold text-purple-200 flex items-center justify-between">
+              <span data-i18n="profileQrSponsorSummary">Code QR &amp; Parrainage (⟁ II)</span>
+              <span class="text-[10px] text-zinc-400">▸</span>
+            </summary>
+            <div class="pt-2.5 space-y-2.5">
+              <div class="flex items-center gap-3">
+                <div id="profileQrMatrix" class="qr-matrix shrink-0"></div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <p id="profileQrCodeLabel" class="text-[10px] font-mono text-[#ead4aa] truncate"></p>
+                  <p id="sponsorStatusLabel" class="text-[10px] text-zinc-300"></p>
+                  <button type="button" id="copyProfileQrBtn" class="px-2.5 py-1 rounded-full border border-[#8b5cf6]/50 bg-[#8b5cf6]/15 text-[10px] font-bold text-purple-200" data-i18n="copyQrBtn">Copier QR</button>
+                </div>
+              </div>
+              <button type="button" id="openInviteCharterBtn" class="w-full py-2 rounded-xl brass-pill text-[11px] font-bold" data-i18n="inviteCharterBtn">Charte &amp; Inviter (2 max)</button>
+            </div>
+          </details>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div class="rounded-xl bg-black/40 border border-white/10 py-2 text-center"><strong id="profilePostsCount" class="block text-sm font-extrabold text-white">2</strong><span class="text-[10px] text-zinc-400" data-i18n="postsStat">Pulses</span></div>
+            <div class="rounded-xl bg-black/40 border border-white/10 py-2 text-center"><strong id="frictionScoreEl" class="block text-sm font-extrabold text-[#ead4aa]">12</strong><span class="text-[10px] text-zinc-400">Fair Score</span></div>
+            <div class="rounded-xl bg-black/40 border border-white/10 py-2 text-center"><strong id="commonsCountEl" class="block text-sm font-extrabold text-purple-200">1</strong><span class="text-[10px] text-zinc-400">Commons</span></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button id="openEditProfileBtn" type="button" class="py-2 rounded-xl border border-[#8b5cf6] bg-[#8b5cf6]/20 text-xs font-bold text-white" data-i18n="editProfileBtn">Modifier le profil</button>
+            <button id="shareProfileBtn" type="button" class="py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-zinc-200" data-i18n="shareProfileBtn">Partager le profil</button>
+          </div>
+        </div>
+
+        <div class="sticky top-0 z-10 px-4 py-2.5 bg-[#07070b]/95 border-b border-white/10 grid grid-cols-4 gap-1.5">
+          <button type="button" data-ptab="pulses" class="profile-tab-btn py-1.5 rounded-lg border border-[#a855f7] bg-[#8b5cf6]/20 text-[10px] font-bold text-white" data-i18n="tabPulses">Pulses</button>
+          <button type="button" data-ptab="saved" class="profile-tab-btn py-1.5 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-zinc-400" data-i18n="tabSaved">Enregistrés</button>
+          <button type="button" data-ptab="liked" class="profile-tab-btn py-1.5 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-zinc-400" data-i18n="tabLiked">Aimés</button>
+          <button type="button" data-ptab="drafts" class="profile-tab-btn py-1.5 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-zinc-400" data-i18n="tabDrafts">Brouillons</button>
+        </div>
+        <div id="profileTabContent" class="p-4 grid grid-cols-2 gap-2.5"></div>
+      </section>
+    </main>
+
+    <nav class="relative z-30 shrink-0 h-16 px-2 bg-[#07070b]/95 border-t border-white/10 flex items-center justify-between gap-1.5">
+      <button type="button" data-bottom-nav="feed" class="bottom-nav-tab active flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg><span class="text-[9px] font-bold" data-i18n="navHome">Accueil</span></button>
+      <button type="button" data-bottom-nav="explore" class="bottom-nav-tab flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="text-[9px] font-bold" data-i18n="navExplore">Découvrir</span></button>
+      <button id="openStreetComposerBtn" type="button" aria-label="Créer" class="violet-solid-btn shrink-0 w-12 h-11 rounded-2xl flex items-center justify-center text-white -mt-1.5 mx-0.5"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-bottom-nav="activity" class="bottom-nav-tab flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400 relative"><span class="absolute top-1 right-2 w-4 h-4 rounded-full bg-[#a855f7] text-[8px] font-extrabold text-white flex items-center justify-center">2</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z"/></svg><span class="text-[9px] font-bold" data-i18n="navActivity">Boîte / DM</span></button>
+      <button type="button" data-bottom-nav="profile" class="bottom-nav-tab flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="text-[9px] font-bold" data-i18n="navProfile">Profil</span></button>
+    </nav>
+
+    <div id="sealFlashOverlay" class="pointer-events-none opacity-0 hidden absolute inset-0 z-50 bg-[#07070b]/95 flex flex-col items-center justify-center gap-2">
+      <div class="font-editorial text-4xl text-[#ead4aa] tracking-widest">⟁ II</div>
+      <p class="text-[11px] uppercase tracking-[0.25em] text-purple-200/80" data-i18n="sealBanner">Sceau · Espace calme</p>
+    </div>
+
+    <div id="culturalLayer" class="absolute inset-0 z-40 bg-[#07070b] flex flex-col overflow-hidden grain-overlay">
+      <header class="shrink-0 px-4 pt-2 pb-2.5 border-b border-white/10 bg-[#0e0e16]/95">
+        <button id="closeCulturalHandle" type="button" class="mx-auto mb-1.5 w-12 h-1.5 rounded-full bg-white/25 block"></button>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2"><h2 class="font-editorial text-lg font-bold text-white" data-i18n="culturalTitle">La Caverne</h2><span class="text-[9px] px-2 py-0.5 rounded-full border border-[#b48a4a]/50 bg-[#1a1424] text-[#ead4aa]">⟁ II · ἀταραξία</span></div>
+            <div class="flex flex-wrap items-center gap-2 mt-1 text-[10px]"><span class="brass-pill px-2 py-0.5 rounded-full font-bold" id="caverneStageBadge">Palier 3</span><span id="calmAccessBadge" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-zinc-300">Lecture seule</span><span class="text-purple-200/80"><span data-i18n="presenceLabel">Présence</span>: <strong id="presenceCountEl" class="text-[#ead4aa]">12</strong></span></div>
+          </div>
+          <button id="closeCulturalBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/10 border border-[#8b5cf6]/60 text-[11px] font-bold text-white" data-i18n="returnStreet">↑ La Rue</button>
+        </div>
+      </header>
+      <div class="relative flex-1 overflow-hidden">
+        <section id="cview-flux" class="caverne-view absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-3">
+          <div class="rounded-2xl border border-[#b48a4a]/30 bg-[#12101a] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div><p class="text-[11px] font-bold text-[#ead4aa]" data-i18n="keysTitle">Clés de Passage</p><p id="frictionSummaryEl" class="text-[10px] text-zinc-400">Friction équitable active</p></div>
+            <button type="button" onclick="window.__switchCaverne('profil')" class="shrink-0 px-3 py-1 rounded-full brass-pill text-[10px] font-bold" data-i18n="openVaultBtn">Le Caveau</button>
+          </div>
+          <div class="rounded-2xl bg-[#0e0e16] border border-[#b48a4a]/35 p-3 flex items-center justify-between gap-2">
+            <div><p class="text-xs font-bold text-[#ead4aa]" data-i18n="silenceTimerTitle">Minuteur de silence (3 min)</p><p id="silenceTimerDisplay" class="text-[11px] font-mono text-purple-200">03:00</p></div>
+            <div class="flex gap-1.5">
+              <button id="startSilenceBtn" type="button" class="px-3 py-1.5 rounded-full brass-pill text-[10px] font-bold" data-i18n="startBtn">Démarrer</button>
+              <button id="resetSilenceBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-[10px] text-zinc-300">↺</button>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#0e0e16] border border-[#8b5cf6]/35 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div><p class="text-xs font-extrabold text-white" data-i18n="mirrorTitle">Miroir Anonyme · مرايا بلا اسم</p><p class="text-[10px] text-zinc-400" data-i18n="mirrorRule">Sans jugement · Sans liens ni numéros</p></div>
+              <label class="flex items-center gap-1.5 text-[10px] text-purple-200"><input id="mirrorAnonToggle" type="checkbox" class="accent-[#a855f7]" checked /><span data-i18n="anonLabel">Anonyme</span></label>
+            </div>
+            <form id="mirrorForm" class="flex gap-2">
+              <input id="mirrorInput" type="text" data-i18n-placeholder="mirrorPlaceholder" placeholder="Partagez une réflexion courte..." class="flex-1 bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+              <button type="submit" class="px-3.5 rounded-xl border border-[#8b5cf6] bg-[#8b5cf6]/20 text-[11px] font-bold text-white" data-i18n="mirrorPostBtn">Miroir</button>
+            </form>
+            <div id="mirrorChainList" class="space-y-2"></div>
+          </div>
+          <div id="commonsFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="caverneFluxList" class="space-y-3"></div>
+        </section>
+
+        <section id="cview-salon" class="caverne-view hidden absolute inset-0 flex flex-col p-4 pb-4 overflow-hidden">
+          <div id="salonLockedBanner" class="hidden m-auto text-center p-5 rounded-3xl vault-card space-y-2 max-w-[300px]"><p class="text-xl text-[#b48a4a]">⚷</p><h3 class="font-editorial text-sm font-bold text-white">Seuil</h3><p class="text-[11px] text-zinc-400" data-i18n="salonLockedDesc">Palier 1 requis.</p></div>
+          <div id="salonActiveWrap" class="flex-1 flex flex-col overflow-hidden">
+            <div class="flex-1 flex flex-col rounded-2xl bg-[#0e0e16] border border-white/10 overflow-hidden">
+              <div class="px-3.5 py-2.5 border-b border-white/10 bg-black/30 flex items-center justify-between"><div><p class="text-xs font-extrabold text-white">@Nadia_Philo</p><p class="text-[10px] text-purple-200/80" data-i18n="salonSub">Salon calme</p></div><label class="flex items-center gap-1 text-[10px] text-zinc-300"><input id="salonAnonToggle" type="checkbox" class="accent-[#a855f7]" /><span data-i18n="anonLabel">Anonyme</span></label></div>
+              <div id="salonChatLog" class="flex-1 p-3 space-y-2.5 overflow-y-auto no-scrollbar"></div>
+              <form id="salonChatForm" class="p-2.5 border-t border-white/10 flex items-center gap-2 bg-black/30">
+                <input id="salonChatInput" type="text" data-i18n-placeholder="salonPlaceholder" placeholder="Écrire un message calme..." class="flex-1 bg-white/5 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+                <button type="submit" class="px-4 py-2 rounded-full border border-[#8b5cf6] text-xs font-bold text-white" data-i18n="sendBtn">Envoyer</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section id="cview-atelier" class="caverne-view hidden absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-3">
+          <div class="rounded-2xl bg-[#110f1a] border border-[#8b5cf6]/35 p-3.5 flex items-center justify-between gap-2">
+            <div><p class="text-xs font-bold text-white" data-i18n="acoustiqueTitle">Acoustique d'Époque</p><p class="text-[10px] text-zinc-400" data-i18n="acoustiqueSub">Chaleur bande magnétique</p></div>
+            <button id="acoustiqueToggleBtn" type="button" class="px-3 py-1.5 rounded-full border border-white/20 bg-white/5 text-[10px] font-bold text-zinc-300">OFF</button>
+          </div>
+          <div class="rounded-2xl bg-[#0e0e16] border border-white/10 p-3.5 space-y-2">
+            <div class="flex items-center justify-between"><p class="text-xs font-extrabold text-white" data-i18n="sketchpadTitle">Carnet d'encre</p><div class="flex gap-2"><button id="exportSketchBtn" type="button" class="text-[10px] font-bold text-[#ead4aa]">PNG</button><button id="clearSketchBtn" type="button" class="text-[10px] font-bold text-purple-300">Effacer</button></div></div>
+            <canvas id="atelierCanvas" width="380" height="144" class="w-full h-36 rounded-xl bg-[#07070b] border border-[#b48a4a]/35 touch-none"></canvas>
+          </div>
+        </section>
+
+        <section id="cview-profil" class="caverne-view hidden absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-4">
+          <div class="rounded-2xl bg-[#0e0e16] border border-white/10 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="caverneAvatar" class="w-11 h-11 rounded-full border-2 border-[#a855f7] bg-zinc-900 flex items-center justify-center font-editorial font-bold text-white">OK</div>
+              <div class="min-w-0"><h3 id="caverneUserName" class="text-sm font-extrabold text-white truncate">Omar K.</h3><p class="text-[10px] text-purple-200/80" data-i18n="caverneBio">Silence &amp; mémoire.</p></div>
+            </div>
+            <button type="button" id="openInviteCharterFromVaultBtn" class="px-3 py-1.5 rounded-full brass-pill text-[10px] font-bold shrink-0" data-i18n="inviteBtn">Inviter</button>
+          </div>
+          <div id="leCaveauSection" class="rounded-3xl bg-[#0f0d16] border border-[#b48a4a]/40 p-3.5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div><h4 class="font-editorial text-sm font-bold text-[#ead4aa]" data-i18n="caveauTitle">Le Caveau · Scellé Temporel</h4><p class="text-[10px] text-zinc-400" data-i18n="caveauPrivateHint">Visible uniquement dans La Caverne</p></div>
+              <button id="openSealCapsuleModalBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-full brass-pill text-[10px] font-bold">+ <span data-i18n="sealNewBtn">Sceller</span></button>
+            </div>
+            <div id="vaultLockedNotice" class="hidden rounded-2xl bg-black/50 border border-[#5a6e66]/50 p-4 text-center space-y-1"><p class="text-xs font-bold text-white" data-i18n="vaultLockedTitle">Palier 3 requis</p></div>
+            <div id="vaultUnlockedContent" class="space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="vault-card rounded-2xl p-3"><span class="text-[10px] text-zinc-400" data-i18n="vaultCapsulesLabel">Capsules</span><strong id="vaultTotalCapsulesEl" class="block font-editorial text-xl font-bold text-[#ead4aa]">3</strong></div>
+                <div class="vault-card rounded-2xl p-3"><span class="text-[10px] text-zinc-400" data-i18n="vaultLocksLabel">Verrous actifs</span><strong id="vaultTotalLocksEl" class="block font-editorial text-xl font-bold text-purple-200">3</strong></div>
+              </div>
+              <p id="vaultBreakdownLine" class="text-[10px] text-zinc-400 text-center">2 × 50 ans / 1 × court</p>
+              <div id="vaultCapsulesGrid" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <nav class="relative z-30 shrink-0 h-16 px-2 bg-[#0e0e16]/95 border-t border-white/10 flex items-center justify-between gap-1.5">
+        <button type="button" data-cnav="flux" class="bottom-nav-tab active flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-300"><span class="text-[9px] font-bold">Flux</span></button>
+        <button type="button" data-cnav="salon" class="bottom-nav-tab flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400"><span class="text-[9px] font-bold">Salon</span></button>
+        <button id="openCaverneComposerBtn" type="button" class="shrink-0 w-12 h-11 rounded-2xl border border-[#b48a4a]/65 bg-[#1b1424] flex items-center justify-center text-[#ead4aa] -mt-1.5 mx-0.5"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" data-cnav="atelier" class="bottom-nav-tab flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400"><span class="text-[9px] font-bold">Atelier</span></button>
+        <button type="button" data-cnav="profil" class="bottom-nav-tab flex-1 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 text-zinc-400"><span class="text-[9px] font-bold">Caveau</span></button>
+      </nav>
+    </div>
+
+    <!-- Modals -->
+    <div id="commentsModal" class="hidden absolute inset-0 z-[55] bg-black/75 flex items-end">
+      <div class="w-full h-[64%] rounded-t-3xl bg-[#0e0e16] border-t border-[#a855f7]/50 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between"><h3 class="text-xs font-extrabold text-white" data-i18n="commentsTitle">Commentaires</h3><button type="button" data-close-modal="commentsModal" class="w-7 h-7 rounded-full bg-white/10 text-xs font-bold">✕</button></div>
+        <div id="commentsList" class="flex-1 p-4 space-y-2.5 overflow-y-auto no-scrollbar"></div>
+        <form id="commentForm" class="p-3 border-t border-white/10 flex items-center gap-2 bg-black/40"><input id="commentInput" type="text" placeholder="..." class="flex-1 bg-white/5 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#a855f7]" /><button type="submit" class="px-4 py-2 rounded-full border border-[#8b5cf6] text-xs font-bold text-white" data-i18n="sendBtn">Envoyer</button></form>
+      </div>
+    </div>
+
+    <div id="composerModal" class="hidden absolute inset-0 z-[56] bg-black/80 flex items-end">
+      <div class="w-full rounded-t-3xl bg-[#0e0e16] border-t border-[#a855f7]/55 p-4 pb-6 space-y-3.5">
+        <div class="flex items-center justify-between pb-2 border-b border-white/10"><div><h3 id="composerTitle" class="text-sm font-extrabold text-white" data-i18n="composerStreetTitle">Nouveau Pulse · La Rue</h3><p id="composerSub" class="text-[10px] text-zinc-400" data-i18n="composerStreetSub">Partagez un moment</p></div><button type="button" data-close-modal="composerModal" class="w-7 h-7 rounded-full bg-white/10 text-xs font-bold">✕</button></div>
+        <div id="composerStreetFields" class="space-y-2.5">
+          <input id="composerCategoryInput" type="text" placeholder="Catégorie (Rue, Art, #Éducation...)" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+          <textarea id="composerCaptionInput" rows="3" placeholder="Légende &amp; #hashtags..." class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white resize-none"></textarea>
+          <div class="grid grid-cols-2 gap-2"><button id="saveDraftBtn" type="button" class="py-2.5 rounded-full border border-white/20 bg-white/5 text-xs font-bold text-zinc-200" data-i18n="saveDraftBtn">Brouillon</button><button id="publishPulseBtn" type="button" class="violet-solid-btn py-2.5 rounded-full text-xs font-extrabold text-white" data-i18n="publishPulseBtn">Publier</button></div>
+        </div>
+        <div id="composerCaverneFields" class="hidden space-y-2.5">
+          <select id="composerCommonsKind" class="w-full bg-black/40 border border-[#b48a4a]/40 rounded-xl px-3.5 py-2 text-xs text-[#ead4aa]">
+            <option value="craft">حرفة / مهارة</option>
+            <option value="lived">تجربة معاشة</option>
+            <option value="summary">خلاصة</option>
+            <option value="question">سؤال</option>
+          </select>
+          <input id="composerNoteTitleInput" type="text" placeholder="Titre de la note..." class="w-full bg-black/40 border border-[#b48a4a]/40 rounded-xl px-3.5 py-2 text-xs text-white" />
+          <textarea id="composerNoteBodyInput" rows="3" placeholder="Écrivez en silence..." class="w-full bg-black/40 border border-[#b48a4a]/40 rounded-xl px-3.5 py-2.5 text-xs text-white resize-none"></textarea>
+          <div class="grid grid-cols-2 gap-2"><button id="publishCaverneNoteBtn" type="button" class="py-2.5 rounded-full border border-[#8b5cf6] bg-[#8b5cf6]/20 text-xs font-bold text-white" data-i18n="publishNoteBtn">Publier la note</button><button id="composerLaunchSealBtn" type="button" class="py-2.5 rounded-full brass-pill text-xs font-bold" data-i18n="sealNewBtn">Sceller 50 ans</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sealCapsuleModal" class="hidden absolute inset-0 z-[58] bg-black/85 flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] rounded-3xl bg-[#0e0e16] border border-[#b48a4a]/55 p-5 space-y-3.5">
+        <div class="flex items-start justify-between"><div><h3 class="font-editorial text-base font-bold text-[#ead4aa]" data-i18n="sealModalTitle">Sceller une Capsule</h3><p class="text-[10px] text-zinc-400" data-i18n="sealModalSub">Relique fermée</p></div><button type="button" data-close-modal="sealCapsuleModal" class="w-7 h-7 rounded-full bg-white/10 text-xs font-bold">✕</button></div>
+        <input id="capsuleHintInput" type="text" placeholder="Titre / Indice..." class="w-full bg-black/40 border border-[#b48a4a]/40 rounded-xl px-3.5 py-2 text-xs text-white" />
+        <textarea id="capsuleMessageInput" rows="3" placeholder="Message scellé..." class="w-full bg-black/40 border border-[#b48a4a]/40 rounded-xl px-3.5 py-2 text-xs text-white resize-none"></textarea>
+        <div class="flex items-center gap-2"><select id="capsuleDurationSelect" class="flex-1 bg-black/40 border border-[#b48a4a]/40 rounded-xl px-3 py-2 text-xs text-[#ead4aa]"><option value="50">50 ans (2026 → 2076)</option><option value="10">10 ans (2026 → 2036)</option><option value="0">Ouvert (2026)</option></select><button id="confirmSealCapsuleBtn" type="button" class="px-4 py-2 rounded-full brass-pill text-xs font-bold" data-i18n="confirmSealBtn">Sceller</button></div>
+      </div>
+    </div>
+
+    <!-- Compte + قبول الدعوة بالسمية -->
+    <div id="authModal" class="hidden absolute inset-0 z-[57] bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-h-[90%] rounded-t-3xl sm:rounded-3xl bg-[#0e0e16] border border-[#a855f7]/55 p-5 overflow-y-auto no-scrollbar space-y-4">
+        <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-white" data-i18n="authModalTitle">Connexion &amp; Inscription</h3><button type="button" data-close-modal="authModal" class="w-8 h-8 rounded-full bg-white/10 text-xs font-bold">✕</button></div>
+        <details class="hidden-acc rounded-2xl bg-black/40 border border-white/10 px-3 py-2.5" open>
+          <summary class="text-[11px] font-bold text-purple-200 flex items-center justify-between">
+            <span data-i18n="authMethodsSummary">Choisir une méthode d’accès</span>
+            <span class="text-[10px] text-zinc-400">▾</span>
+          </summary>
+          <div class="pt-2.5 space-y-2.5">
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-auth-provider="gmail" class="auth-prov-btn py-2 rounded-xl border border-[#a855f7] bg-[#8b5cf6]/20 text-[10px] font-bold text-white">Gmail</button>
+              <button type="button" data-auth-provider="phone" class="auth-prov-btn py-2 rounded-xl border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300">Téléphone</button>
+              <button type="button" data-auth-provider="local" class="auth-prov-btn py-2 rounded-xl border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300">Local</button>
+            </div>
+            <form id="authEmailForm" class="space-y-2">
+              <input id="authEmailInput" type="text" placeholder="nom@gmail.com" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white" required />
+              <input id="authPasswordInput" type="password" placeholder="Mot de passe / Code" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white" minlength="4" required />
+              <button type="submit" class="violet-solid-btn w-full py-2.5 rounded-full text-xs font-extrabold text-white" data-i18n="authContinueBtn">Continuer</button>
+            </form>
+          </div>
+        </details>
+
+        <!-- قبول دعوة وتسجيل الاسم الشخصي -->
+        <div class="rounded-2xl bg-[#141022] border border-[#b48a4a]/45 p-3 space-y-2">
+          <p class="text-[11px] font-bold text-[#ead4aa]">Accepter une invitation (CALM-...)</p>
+          <input id="redeemInviteCodeInput" type="text" placeholder="Code CALM-XXXXX" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs text-white uppercase" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="redeemDisplayNameInput" type="text" placeholder="Votre nom" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="redeemHandleInput" type="text" placeholder="@Votre_Nom" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <button type="button" id="redeemInviteBtn" class="w-full py-2 rounded-xl brass-pill text-xs font-bold">Valider l’invitation &amp; entrer</button>
+          <p id="redeemInviteStatus" class="text-[10px] text-emerald-300"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2"><button id="continueGuestBtn" type="button" class="py-2 rounded-xl border border-white/15 bg-white/5 text-[11px] font-bold text-zinc-300" data-i18n="guestModeBtn">Invité</button><button id="logoutAccountBtn" type="button" class="py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 text-[11px] font-bold text-rose-300" data-i18n="logoutBtn">Déconnexion</button></div>
+      </div>
+    </div>
+
+    <!-- Charte de parrainage & règle des 3 fautes -->
+    <div id="inviteCharterModal" class="hidden absolute inset-0 z-[59] bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-h-[90%] rounded-t-3xl sm:rounded-3xl bg-[#0e0e16] border border-[#b48a4a]/60 p-5 overflow-y-auto no-scrollbar space-y-3.5">
+        <div class="flex items-center justify-between"><h3 class="font-editorial text-sm font-bold text-[#ead4aa]" data-i18n="inviteCharterTitle">Charte de Parrainage · ⟁ II</h3><button type="button" data-close-modal="inviteCharterModal" class="w-7 h-7 rounded-full bg-white/10 text-xs font-bold">✕</button></div>
+        <p class="text-[11px] text-zinc-300 leading-relaxed" data-i18n="inviteCharterBody">Avant d’inviter, sachez à qui vous donnez accès. Votre réputation est liée à votre invité : harcèlement ou moquerie de la souffrance mènent à l’exclusion (3 fautes) et au gel de vos invitations.</p>
+        <div class="flex items-center justify-between text-[11px] bg-black/40 border border-white/10 rounded-xl px-3 py-2">
+          <span id="inviteQuotaLabel">Invitations : 2/2</span>
+          <span id="faultCounterLabel">Fautes : 0/3</span>
+        </div>
+        <input id="inviteeHandleInput" type="text" placeholder="@Ami_Digne_De_Confiance" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+        <label class="flex items-start gap-2 text-[11px] text-zinc-200"><input id="inviteResponsibilityCheck" type="checkbox" class="mt-0.5 accent-[#b48a4a]" /><span data-i18n="inviteResponsibilityText">Je confirme connaître cette personne et j’assume la responsabilité de son entrée.</span></label>
+        <button type="button" id="generateInviteCodeBtn" class="w-full py-2.5 rounded-full brass-pill text-xs font-bold" data-i18n="generateInviteBtn">Générer une invitation unique</button>
+        <p id="generatedInviteOut" class="text-[11px] font-mono text-emerald-300"></p>
+        <details class="hidden-acc rounded-2xl bg-black/40 border border-rose-500/25 px-3 py-2">
+          <summary class="text-[10px] font-bold text-rose-200 flex items-center justify-between"><span>Modération · Simulation 3 fautes</span><span>▸</span></summary>
+          <div class="pt-2 flex flex-wrap gap-1.5">
+            <button type="button" data-sim-fault="Harcèlement" class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-[10px] text-rose-200">+1 Harcèlement</button>
+            <button type="button" data-sim-fault="Moquerie souffrance" class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-[10px] text-rose-200">+1 Moquerie</button>
+            <button type="button" id="resetFaultsSimBtn" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-[10px] text-zinc-300">Réinitialiser</button>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div id="editProfileModal" class="hidden absolute inset-0 z-[57] bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-h-[88%] rounded-t-3xl sm:rounded-3xl bg-[#0e0e16] border border-[#a855f7]/55 p-5 overflow-y-auto no-scrollbar space-y-3.5">
+        <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-white" data-i18n="editProfileBtn">Modifier le profil</h3><button type="button" data-close-modal="editProfileModal" class="w-8 h-8 rounded-full bg-white/10 text-xs font-bold">✕</button></div>
+        <div class="flex items-center gap-3">
+          <div id="editAvatarPreview" class="w-14 h-14 rounded-full border-2 border-[#a855f7] bg-zinc-900 overflow-hidden flex items-center justify-center font-editorial font-bold text-white">OK</div>
+          <label class="inline-block px-3 py-1.5 rounded-full border border-[#8b5cf6] bg-[#8b5cf6]/20 text-[10px] font-bold text-white cursor-pointer"><span data-i18n="uploadPhotoBtn">Photo</span><input id="editAvatarFileInput" type="file" accept="image/*" class="hidden" /></label>
+        </div>
+        <input id="editNameInput" type="text" placeholder="Nom" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+        <input id="editHandleInput" type="text" placeholder="@handle" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+        <textarea id="editBioInput" rows="2" placeholder="Bio" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white resize-none"></textarea>
+        <input id="editLocationInput" type="text" placeholder="Ville" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+        <input id="editLinkInput" type="text" placeholder="Lien" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+        <button id="saveProfileBtn" type="button" class="violet-solid-btn w-full py-2.5 rounded-full text-xs font-extrabold text-white" data-i18n="saveChangesBtn">Enregistrer</button>
+      </div>
+    </div>
+
+    <div id="settingsModal" class="hidden absolute inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-h-[88%] bg-[#0e0e16] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 overflow-y-auto no-scrollbar space-y-3">
+        <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-white" data-i18n="settingsTitle">Paramètres</h3><button type="button" data-close-modal="settingsModal" class="w-8 h-8 rounded-full bg-white/10 text-xs font-bold">✕</button></div>
+
+        <details class="hidden-acc rounded-2xl bg-black/40 border border-white/10 px-3 py-2.5">
+          <summary class="text-[11px] font-bold text-purple-200 flex items-center justify-between">
+            <span data-i18n="languageLabel">Langue &amp; région</span>
+            <span class="text-[10px] text-zinc-400">▸</span>
+          </summary>
+          <div class="pt-2.5 grid grid-cols-4 gap-2">
+            <button type="button" data-lang="fr" class="lang-btn py-2 rounded-xl border border-[#a855f7] bg-[#8b5cf6]/20 text-xs font-bold text-white">FR</button>
+            <button type="button" data-lang="ar" class="lang-btn py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-zinc-300">AR</button>
+            <button type="button" data-lang="en" class="lang-btn py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-zinc-300">EN</button>
+            <button type="button" data-lang="it" class="lang-btn py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-zinc-300">IT</button>
+          </div>
+        </details>
+
+        <details class="hidden-acc rounded-2xl bg-black/40 border border-white/10 px-3 py-2.5">
+          <summary class="text-[11px] font-bold text-[#ead4aa] flex items-center justify-between">
+            <span data-i18n="backupSummary">Sauvegarde, cache &amp; QR</span>
+            <span class="text-[10px] text-zinc-400">▸</span>
+          </summary>
+          <div class="pt-2.5 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button id="exportBackupBtn" type="button" class="py-2 rounded-xl border border-[#b48a4a]/45 bg-[#1a1424] text-[11px] font-bold text-[#ead4aa]">Export JSON</button>
+              <label class="py-2 rounded-xl border border-white/15 bg-white/5 text-[11px] font-bold text-zinc-200 text-center cursor-pointer">Import JSON<input id="importBackupInput" type="file" accept="application/json" class="hidden" /></label>
+            </div>
+            <button id="refreshCacheBtn" type="button" class="w-full py-2 rounded-xl border border-[#8b5cf6]/50 bg-[#8b5cf6]/15 text-[11px] font-bold text-purple-200">Actualiser le cache PWA (v15)</button>
+          </div>
+        </details>
+
+        <div class="rounded-2xl bg-black/40 border border-[#b48a4a]/30 p-3 space-y-2">
+          <p class="text-[10px] font-bold text-[#ead4aa]" data-i18n="demoStageLabel">Simulateur de palier</p>
+          <div class="grid grid-cols-4 gap-1.5"><button type="button" data-set-stage="0" class="stage-demo-btn py-1.5 rounded-lg border border-white/15 text-[10px] font-bold">0</button><button type="button" data-set-stage="1" class="stage-demo-btn py-1.5 rounded-lg border border-white/15 text-[10px] font-bold">1</button><button type="button" data-set-stage="2" class="stage-demo-btn py-1.5 rounded-lg border border-white/15 text-[10px] font-bold">2</button><button type="button" data-set-stage="3" class="stage-demo-btn py-1.5 rounded-lg border border-[#b48a4a] text-[10px] font-bold text-[#ead4aa]">3</button></div>
+        </div>
+        <button id="openGithubInspectorBtn" type="button" class="w-full py-2.5 rounded-full border border-white/15 bg-white/5 text-[11px] font-bold text-zinc-300">&lt;/&gt; Inspecteur Code GitHub</button>
+      </div>
+    </div>
+
+    <div id="githubInspectorModal" class="hidden absolute inset-0 z-[60] bg-black/85 flex items-center justify-center p-4">
+      <div class="w-full max-h-[84%] rounded-3xl bg-[#0e0e16] border border-[#a855f7] flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between"><h3 class="text-xs font-extrabold text-white">&lt;/&gt; index.html (v15)</h3><button type="button" data-close-modal="githubInspectorModal" class="w-7 h-7 rounded-full bg-white/10 text-xs font-bold">✕</button></div>
+        <textarea id="githubCodePreview" readonly class="flex-1 p-3 bg-[#050508] text-[10px] font-mono text-emerald-300 resize-none"></textarea>
+        <div class="p-3 border-t border-white/10 flex justify-end"><button id="copyGithubCodeBtn" type="button" class="px-4 py-1.5 rounded-full border border-[#8b5cf6] bg-[#8b5cf6]/20 text-[11px] font-bold text-white">Copier</button></div>
+      </div>
+    </div>
+
+    <div id="toastBox" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[65] px-4 py-2 rounded-full bg-zinc-900 border border-[#a855f7] text-xs font-bold text-white toast-anim"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const CURRENT_YEAR = new Date().getFullYear();
+      const KEY = 'pulse15_dual_final_v15';
+      const INVITE_STORE_KEY = 'pulse15_invites_v1';
+      const CLOUD_CONFIG = { url: '', anonKey: '' };
+      const hasCloud = () => Boolean(CLOUD_CONFIG.url && CLOUD_CONFIG.anonKey);
+
+      async function sbRequest(path, options = {}) {
+        if (!hasCloud()) return { offline: true, data: null };
+        const headers = {
+          apikey: CLOUD_CONFIG.anonKey,
+          Authorization: `Bearer ${CLOUD_CONFIG.anonKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+          ...(options.headers || {})
+        };
+        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${path}`, { ...options, headers });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        return { offline: false, data: text ? JSON.parse(text) : null };
+      }
+
+      const KIND_LABELS = { all: 'الكل', craft: 'حرفة', lived: 'تجربة', summary: 'خلاصة', question: 'سؤال' };
+      const LIVE_ROOMS = [
+        { id: 'r1', spec: 'lecture', title: 'Lecture — Carnets du soir', host: '@Sora_FR', viewers: 48, live: true },
+        { id: 'r2', spec: 'education', title: 'Éducation — Logique & histoire', host: '@Prof_Léo', viewers: 92, live: true },
+        { id: 'r3', spec: 'musique', title: 'Musique — Session acoustique', host: '@Nadia_M', viewers: 64, live: true },
+        { id: 'r4', spec: 'contes', title: 'Contes & Récits — Mémoires', host: '@Tariq_R', viewers: 37, live: false }
+      ];
+      const i18n = {
+        fr: { dir: 'ltr', topFollowing: 'Suivant', topExplore: 'Explorer', topLive: 'En direct', navHome: 'Accueil', navExplore: 'Découvrir', navActivity: 'Boîte / DM', navProfile: 'Profil', inboxMessagesTab: 'Messages (DM)', inboxNotifsTab: 'Notifications', dmPlaceholder: 'Écrire un message privé...', culturalTitle: 'La Caverne', returnStreet: '↑ La Rue', presenceLabel: 'Présence', keysTitle: 'Clés de Passage', openVaultBtn: 'Le Caveau', silenceTimerTitle: 'Minuteur de silence (3 min)', startBtn: 'Démarrer', mirrorTitle: 'Miroir Anonyme', mirrorRule: 'Sans jugement · Sans liens ni numéros', anonLabel: 'Anonyme', mirrorPlaceholder: 'Partagez une réflexion courte...', mirrorPostBtn: 'Miroir', acoustiqueTitle: "Acoustique d'Époque", acoustiqueSub: 'Chaleur bande magnétique', sketchpadTitle: "Carnet d'encre", salonLockedDesc: 'Palier 1 requis.', salonSub: 'Salon calme', salonPlaceholder: 'Écrire un message calme...', caveauTitle: 'Le Caveau · Scellé Temporel', caveauPrivateHint: 'Visible uniquement dans La Caverne', sealNewBtn: 'Sceller', vaultCapsulesLabel: 'Capsules', vaultLocksLabel: 'Verrous actifs', vaultLockedTitle: 'Palier 3 requis', sealModalTitle: 'Sceller une Capsule', sealModalSub: 'Relique fermée', confirmSealBtn: 'Sceller', caverneBio: 'Silence & mémoire.', searchPlaceholder: 'Rechercher un créateur, #tag...', activityTitle: 'Boîte / DM', postsStat: 'Pulses', commentsTitle: 'Commentaires', sendBtn: 'Envoyer', settingsTitle: 'Paramètres', languageLabel: 'Langue & région', demoStageLabel: 'Simulateur de palier', composerStreetTitle: 'Nouveau Pulse · La Rue', composerStreetSub: 'Partagez un moment', publishPulseBtn: 'Publier', publishNoteBtn: 'Publier la note', saveDraftBtn: 'Brouillon', authSwitchBtn: 'Compte', authModalTitle: 'Connexion & Inscription', authContinueBtn: 'Continuer', guestModeBtn: 'Invité', logoutBtn: 'Déconnexion', editProfileBtn: 'Modifier le profil', shareProfileBtn: 'Partager le profil', uploadPhotoBtn: 'Photo', saveChangesBtn: 'Enregistrer', tabPulses: 'Pulses', tabSaved: 'Enregistrés', tabLiked: 'Aimés', tabDrafts: 'Brouillons', liveRoomsTitle: 'Directs par spécialité', liveRoomsSub: 'Lecture, éducation, musique, contes & récits', startLiveBtn: 'Lancer', specLecture: 'Lecture', specEducation: 'Éducation', specMusic: 'Musique', specStories: 'Contes & Récits', profileQrSponsorSummary: 'Code QR & Parrainage (⟁ II)', copyQrBtn: 'Copier QR', inviteCharterBtn: 'Charte & Inviter (2 max)', inviteBtn: 'Inviter', sealBanner: 'Sceau · Espace calme', authMethodsSummary: 'Choisir une méthode d’accès', inviteCharterTitle: 'Charte de Parrainage · ⟁ II', inviteCharterBody: 'Avant d’inviter, sachez à qui vous donnez accès. Votre réputation est liée à votre invité : harcèlement ou moquerie de la souffrance mènent à l’exclusion (3 fautes) et au gel de vos invitations.', inviteResponsibilityText: 'Je confirme connaître cette personne et j’assume la responsabilité de son entrée.', generateInviteBtn: 'Générer une invitation unique', backupSummary: 'Sauvegarde, cache & QR' },
+        ar: { dir: 'rtl', topFollowing: 'متابعة', topExplore: 'استكشاف', topLive: 'مباشر', navHome: 'الرئيسية', navExplore: 'استكشاف', navActivity: 'الرسائل / DM', navProfile: 'البروفيل', inboxMessagesTab: 'الرسائل (DM)', inboxNotifsTab: 'التنبيهات', dmPlaceholder: 'اكتب رسالة خاصة...', culturalTitle: 'الكهف · La Caverne', returnStreet: '↑ الشارع', presenceLabel: 'الحضور', keysTitle: 'مفاتيح العبور', openVaultBtn: 'القبو', silenceTimerTitle: 'مؤقت الصمت (3 دقائق)', startBtn: 'ابدأ', mirrorTitle: 'مرايا بلا اسم', mirrorRule: 'بدون أحكام · ممنوع الروابط والأرقام', anonLabel: 'مجهول', mirrorPlaceholder: 'شارك فكرة أو تجربة قصيرة...', mirrorPostBtn: 'إضافة', acoustiqueTitle: 'صوتيات الحقبة القديمة', acoustiqueSub: 'دفء الأشرطة', sketchpadTitle: 'دفتر الحبر', salonLockedDesc: 'المرحلة 1 مطلوبة.', salonSub: 'صالون هادئ', salonPlaceholder: 'اكتب رسالة هادئة...', caveauTitle: 'القبو · الختم الزمني', caveauPrivateHint: 'يظهر فقط داخل طبقة الهدوء', sealNewBtn: 'إغلاق كبسولة', vaultCapsulesLabel: 'عدد الكبسولات', vaultLocksLabel: 'عدد الأقفال', vaultLockedTitle: 'المرحلة 3 مطلوبة', sealModalTitle: 'إغلاق كبسولة زمنية', sealModalSub: 'كبسولة أثرية', confirmSealBtn: 'إغلاق الختم', caverneBio: 'صمت وذاكرة.', searchPlaceholder: 'ابحث عن مبدع أو وسم #...', activityTitle: 'الرسائل / DM', postsStat: 'منشورات', commentsTitle: 'التعليقات', sendBtn: 'تم', settingsTitle: 'الإعدادات', languageLabel: 'اللغة والمنطقة', demoStageLabel: 'محاكي المراحل', composerStreetTitle: 'منشور جديد · الشارع', composerStreetSub: 'شارك لحظة', publishPulseBtn: 'نشر', publishNoteBtn: 'نشر في الكهف', saveDraftBtn: 'مسودة', authSwitchBtn: 'الحساب', authModalTitle: 'تسجيل الدخول', authContinueBtn: 'متابعة', guestModeBtn: 'زائر', logoutBtn: 'خروج', editProfileBtn: 'تعديل الملف', shareProfileBtn: 'مشاركة', uploadPhotoBtn: 'صورة', saveChangesBtn: 'حفظ', tabPulses: 'منشورات', tabSaved: 'محفوظات', tabLiked: 'إعجابات', tabDrafts: 'مسودات', liveRoomsTitle: 'بث مباشر حسب التخصص', liveRoomsSub: 'قراءة، تعليم، موسيقى، حكايات وقصص', startLiveBtn: 'بدء', specLecture: 'قراءة', specEducation: 'تعليم', specMusic: 'موسيقى', specStories: 'حكايات وقصص', profileQrSponsorSummary: 'رمز QR والتزكية (⟁ II)', copyQrBtn: 'نسخ QR', inviteCharterBtn: 'ميثاق الدعوة (حد أقصى 2)', inviteBtn: 'دعوة', sealBanner: 'ختم · الفضاء الهادئ', authMethodsSummary: 'اختر طريقة الدخول', inviteCharterTitle: 'ميثاق التزكية · ⟁ II', inviteCharterBody: 'قبل الدعوة، تأكد ممن تدعو. سمعتك مرتبطة بالمدعو: التنمر أو السخرية من المعاناة تؤدي للإقصاء (3 أخطاء) وتجميد دعواتك.', inviteResponsibilityText: 'أؤكد معرفتي بهذا الشخص وأتحمل مسؤولية دخوله.', generateInviteBtn: 'توليد دعوة لمرة واحدة', backupSummary: 'النسخ الاحتياطي والكاش وQR' },
+        en: { dir: 'ltr', topFollowing: 'Following', topExplore: 'Explore', topLive: 'Live', navHome: 'Home', navExplore: 'Discover', navActivity: 'Inbox / DM', navProfile: 'Profile', inboxMessagesTab: 'Messages (DM)', inboxNotifsTab: 'Notifications', dmPlaceholder: 'Write a private message...', culturalTitle: 'La Caverne', returnStreet: '↑ La Rue', presenceLabel: 'Presence', keysTitle: 'Passage Keys', openVaultBtn: 'The Vault', silenceTimerTitle: 'Silence timer (3 min)', startBtn: 'Start', mirrorTitle: 'Anonymous Mirror', mirrorRule: 'No judgment · No links or numbers', anonLabel: 'Anonymous', mirrorPlaceholder: 'Share a short reflection...', mirrorPostBtn: 'Mirror', acoustiqueTitle: 'Period Acoustics', acoustiqueSub: 'Tape warmth', sketchpadTitle: 'Ink Sketchpad', salonLockedDesc: 'Stage 1 required.', salonSub: 'Quiet salon', salonPlaceholder: 'Write calmly...', caveauTitle: 'Le Caveau', caveauPrivateHint: 'Inside La Caverne only', sealNewBtn: 'Seal', vaultCapsulesLabel: 'Capsules', vaultLocksLabel: 'Active Locks', vaultLockedTitle: 'Stage 3 required', sealModalTitle: 'Seal Capsule', sealModalSub: 'Ancient relic', confirmSealBtn: 'Seal', caverneBio: 'Silence & memory.', searchPlaceholder: 'Search...', activityTitle: 'Inbox / DM', postsStat: 'Pulses', commentsTitle: 'Comments', sendBtn: 'Send', settingsTitle: 'Settings', languageLabel: 'Language & region', demoStageLabel: 'Stage Simulator', composerStreetTitle: 'New Pulse', composerStreetSub: 'Share a moment', publishPulseBtn: 'Publish', publishNoteBtn: 'Publish note', saveDraftBtn: 'Draft', authSwitchBtn: 'Account', authModalTitle: 'Sign In', authContinueBtn: 'Continue', guestModeBtn: 'Guest', logoutBtn: 'Log out', editProfileBtn: 'Edit Profile', shareProfileBtn: 'Share', uploadPhotoBtn: 'Photo', saveChangesBtn: 'Save', tabPulses: 'Pulses', tabSaved: 'Saved', tabLiked: 'Liked', tabDrafts: 'Drafts', liveRoomsTitle: 'Live by specialty', liveRoomsSub: 'Reading, education, music, stories', startLiveBtn: 'Go live', specLecture: 'Reading', specEducation: 'Education', specMusic: 'Music', specStories: 'Stories', profileQrSponsorSummary: 'QR Code & Sponsorship (⟁ II)', copyQrBtn: 'Copy QR', inviteCharterBtn: 'Charter & Invite (max 2)', inviteBtn: 'Invite', sealBanner: 'Seal · Calm space', authMethodsSummary: 'Choose sign-in method', inviteCharterTitle: 'Sponsorship Charter · ⟁ II', inviteCharterBody: 'Before inviting, know who you vouch for. Harassment or mocking suffering leads to exclusion (3 strikes) and sponsor freeze.', inviteResponsibilityText: 'I confirm I know this person and take responsibility for their entry.', generateInviteBtn: 'Generate single-use invite', backupSummary: 'Backup, cache & QR' },
+        it: { dir: 'ltr', topFollowing: 'Seguiti', topExplore: 'Esplora', topLive: 'Dal vivo', navHome: 'Home', navExplore: 'Scopri', navActivity: 'Posta / DM', navProfile: 'Profilo', inboxMessagesTab: 'Messaggi (DM)', inboxNotifsTab: 'Notifiche', dmPlaceholder: 'Scrivi un messaggio...', culturalTitle: 'La Caverne', returnStreet: '↑ La Rue', presenceLabel: 'Presenza', keysTitle: 'Chiavi', openVaultBtn: 'Le Caveau', silenceTimerTitle: 'Timer silenzio (3 min)', startBtn: 'Avvia', mirrorTitle: 'Specchio Anonimo', mirrorRule: 'Senza giudizio · Niente link o numeri', anonLabel: 'Anonimo', mirrorPlaceholder: 'Condividi un pensiero breve...', mirrorPostBtn: 'Specchio', acoustiqueTitle: "Acustica d'Epoca", acoustiqueSub: 'Calore nastro', sketchpadTitle: 'Taccuino', salonLockedDesc: 'Livello 1 richiesto.', salonSub: 'Salotto calmo', salonPlaceholder: 'Scrivi con calma...', caveauTitle: 'Le Caveau', caveauPrivateHint: 'Solo in La Caverne', sealNewBtn: 'Sigilla', vaultCapsulesLabel: 'Capsule', vaultLocksLabel: 'Lucchetti', vaultLockedTitle: 'Livello 3 richiesto', sealModalTitle: 'Sigilla Capsula', sealModalSub: 'Reliquia', confirmSealBtn: 'Sigilla', caverneBio: 'Silenzio & memoria.', searchPlaceholder: 'Cerca...', activityTitle: 'Posta / DM', postsStat: 'Pulse', commentsTitle: 'Commenti', sendBtn: 'Invia', settingsTitle: 'Impostazioni', languageLabel: 'Lingua e regione', demoStageLabel: 'Simulatore', composerStreetTitle: 'Nuovo Pulse', composerStreetSub: 'Condividi', publishPulseBtn: 'Pubblica', publishNoteBtn: 'Pubblica nota', saveDraftBtn: 'Bozza', authSwitchBtn: 'Account', authModalTitle: 'Accedi', authContinueBtn: 'Continua', guestModeBtn: 'Ospite', logoutBtn: 'Esci', editProfileBtn: 'Modifica', shareProfileBtn: 'Condividi', uploadPhotoBtn: 'Foto', saveChangesBtn: 'Salva', tabPulses: 'Pulse', tabSaved: 'Salvati', tabLiked: 'Piaciuti', tabDrafts: 'Bozze', liveRoomsTitle: 'Dirette per specialità', liveRoomsSub: 'Lettura, educazione, musica, racconti', startLiveBtn: 'Avvia', specLecture: 'Lettura', specEducation: 'Educazione', specMusic: 'Musica', specStories: 'Racconti', profileQrSponsorSummary: 'QR & Garanzia (⟁ II)', copyQrBtn: 'Copia QR', inviteCharterBtn: 'Carta & Invita (max 2)', inviteBtn: 'Invita', sealBanner: 'Sigillo · Spazio calmo', authMethodsSummary: 'Scegli metodo di accesso', inviteCharterTitle: 'Carta di Garanzia · ⟁ II', inviteCharterBody: 'Prima di invitare, conosci chi garanti. Bullismo o derisione portano all’esclusione (3 errori).', inviteResponsibilityText: 'Confermo di conoscere questa persona e assumo responsabilità.', generateInviteBtn: 'Genera invito unico', backupSummary: 'Backup, cache e QR' }
+      };
+      const base = {
+        lang: localStorage.getItem('pulse15_lang') || 'fr',
+        auth: { status: 'local_demo', loggedIn: true, mode: 'gmail', isGuest: false },
+        profile: { name: 'Omar K.', handle: '@Omar_K', initials: 'OK', avatarUrl: '', bio: 'Créateur visuel & explorateur urbain.', location: 'Meknès · Maroc', link: 'pulse15.app/@Omar_K', invitedBy: '' },
+        governance: { invitesLeft: 2, faults: 0, calmQualified: false, invitedList: [] },
+        drafts: [{ id: 'd1', category: 'Culture', caption: 'Brouillon : notes sur l’architecture silencieuse...' }],
+        stage: 3, presenceCredit: 12, silenceSessions: 0, acoustiqueOn: false, lastMirrorTs: 0, likes: {}, saves: {}, follows: {},
+        comments: { v1: [{ user: '@Amine_Art', text: 'المشهد ديال مكناس هادئ وزوين' }] },
+        feedVideos: [
+          { id: 'v1', author: '@Omar_K', initials: 'OK', category: 'Rue · #Éducation', caption: 'العشوائية والشارع المغربي... #مكناس #فن', audio: 'Son original · Omar K.', bg: 'from-[#1a1326] via-[#0e0e16] to-[#07070b]', likes: 1240, saves: 184, shares: 94 },
+          { id: 'v2', author: '@Amine_Art', initials: 'AA', category: 'Art', caption: 'Esquisse nocturne #Art #Sketch', audio: 'Nocturne · Amine Art', bg: 'from-[#101c24] via-[#0b1018] to-[#07070b]', likes: 876, saves: 215, shares: 63 }
+        ],
+        mirrors: [{ id: 'm1', author: 'Lantern #1', text: 'أصعب مرحلة في الغربة هي أن تتعلم الصبر بلا شكوى.', heard: 7, passed: 5, reports: 0, promoted: false, echo: 'نفس الإحساس مرّ عليّ، والكتابة خففاتو.' }],
+        caverneWorks: [{ id: 'cw1', kind: 'summary', author: '@Omar_Caverne', title: 'قصيدة عن الصمت والروح', body: 'في زحام المدن العالية، نبحث عن زاوية صغيرة يتنفس فيها الفكر بلا ضجيج.', time: '2h' }],
+        capsules: [
+          { id: 'cap1', hint: 'رسالة إلى من سيقرأ في الهدوء', message: 'إذا وصلت لهنا، فالصبر كان أقوى من الضجيج.', createdYear: 2026, unlockYear: 2076, duration: 50 },
+          { id: 'cap2', hint: 'Ce que le silence nous a appris', message: 'La clarté vient quand on cesse de courir.', createdYear: 2026, unlockYear: 2076, duration: 50 },
+          { id: 'cap3', hint: 'Carnet de route — Meknès', message: 'أول خطوة هي الاستمرارية بلا استعجال.', createdYear: 2026, unlockYear: 2036, duration: 10 }
+        ],
+        streetThreads: { amine: { name: '@Amine_Art', messages: [{ from: '@Amine_Art', text: 'Salam Omar !' }] }, sofia: { name: '@Sofia_Talks', messages: [{ from: '@Sofia_Talks', text: 'À tout à l’heure.' }] } },
+        salonMessages: [{ from: '@Nadia_Philo', text: 'Bienvenue dans La Caverne.' }]
+      };
+      const savedRaw = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('pulse15_dual_final_v11') || '{}');
+      let state = Object.assign({}, base, savedRaw, {
+        profile: Object.assign({}, base.profile, savedRaw.profile || {}),
+        governance: Object.assign({}, base.governance, savedRaw.governance || {})
+      });
+      let activeCommentId = 'v1', activeThread = 'amine', activeTab = 'pulses', activeCommonsKind = 'all', activeLiveSpec = 'all', authProvider = state.auth.mode || 'gmail', pendingUrl = '', timer = null, silenceInterval = null, silenceLeft = 180, audioCtx = null, noiseNode = null, sealSeen = false;
+      const toxic = ['idiot', 'con', 'merde', 'سب', 'غبي', 'حمار', 'خرا'];
+      const normalizeModText = (s = '') => s.toLowerCase().normalize('NFKD').replace(/[\u064b-\u065f\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\s./:@+-]/gu, ' ').replace(/\s+/g, ' ').trim();
+      const isBlockedInAnon = raw => {
+        const norm = normalizeModText(raw);
+        return /(https?:\/\/|www\.|t\.me\/|wa\.me\/|\b[a-z0-9-]+\.(com|net|org|io|ma|fr)\b)/i.test(norm) || norm.replace(/[^\d]/g, '').length >= 7;
+      };
+      const computeFrictionScore = () => {
+        const reports = (state.mirrors || []).reduce((acc, m) => acc + Number(m.reports || 0), 0);
+        const commonsBonus = (state.caverneWorks || []).length * 2;
+        const silenceBonus = Number(state.silenceSessions || 0) * 3;
+        return Math.max(0, Number(state.presenceCredit || 0) + commonsBonus + silenceBonus - reports * 2);
+      };
+      const validateBackupState = obj => obj && typeof obj === 'object' && Array.isArray(obj.feedVideos) && Array.isArray(obj.mirrors) && Array.isArray(obj.caverneWorks) && Array.isArray(obj.capsules);
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+      const toast = m => { const b = document.getElementById('toastBox'); b.textContent = m; b.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => b.classList.add('hidden'), 2200); };
+      const score = p => { state.presenceCredit = Math.max(0, (state.presenceCredit || 0) + p); save(); renderStage(); renderProfile(); };
+      const readInvites = () => { try { return JSON.parse(localStorage.getItem(INVITE_STORE_KEY) || '{}'); } catch { return {}; } };
+      const writeInvites = obj => { try { localStorage.setItem(INVITE_STORE_KEY, JSON.stringify(obj)); } catch {} };
+
+      const relicSVG = g => `<svg class="w-16 h-11 shrink-0" viewBox="0 0 96 64" fill="none"><rect x="4" y="16" width="12" height="32" rx="5" fill="#1b1819" stroke="#b48a4a" stroke-width="1.6"/><rect x="80" y="16" width="12" height="32" rx="5" fill="#1b1819" stroke="#b48a4a" stroke-width="1.6"/><rect x="13" y="19" width="70" height="26" rx="11" fill="${g ? '#8b6b3a' : '#5a503e'}" stroke="#cbb07c" stroke-width="1.2"/><circle cx="48" cy="32" r="10" fill="#17121f" stroke="${g ? '#a855f7' : '#b48a4a'}" stroke-width="1.8"/></svg>`;
+      function renderQrMatrix() {
+        const code = `PULSE15:${state.auth.mode || 'local'}:${state.profile.handle}`;
+        document.getElementById('profileQrCodeLabel').textContent = code;
+        document.getElementById('sponsorStatusLabel').textContent = `Invitations: ${state.governance.invitesLeft}/2 · Fautes: ${state.governance.faults}/3`;
+        let h = 2166136261;
+        for (let i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); }
+        document.getElementById('profileQrMatrix').innerHTML = Array.from({ length: 49 }, (_, i) => {
+          const on = ((h >>> (i % 24)) ^ (i * 11)) % 2 === 0;
+          return `<div class="qr-cell" style="background:${on ? '#07070b' : '#ffffff'}"></div>`;
+        }).join('');
+      }
+      function renderSilenceDisplay() {
+        const m = String(Math.floor(silenceLeft / 60)).padStart(2, '0');
+        const s = String(silenceLeft % 60).padStart(2, '0');
+        document.getElementById('silenceTimerDisplay').textContent = `${m}:${s}`;
+      }
+      function toggleAcoustique(force) {
+        state.acoustiqueOn = typeof force === 'boolean' ? force : !state.acoustiqueOn;
+        if (state.acoustiqueOn) {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = audioCtx || new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.015;
+            noiseNode = audioCtx.createBufferSource(); noiseNode.buffer = buf; noiseNode.loop = true;
+            const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 420;
+            noiseNode.connect(filter); filter.connect(audioCtx.destination); noiseNode.start();
+          } catch (e) {}
+        } else {
+          try { noiseNode?.stop(); } catch (e) {} noiseNode = null;
+        }
+        save(); renderStage();
+      }
+      function applyLang(l) {
+        state.lang = i18n[l] ? l : 'fr'; localStorage.setItem('pulse15_lang', state.lang);
+        const d = i18n[state.lang]; document.documentElement.lang = state.lang; document.documentElement.dir = d.dir;
+        document.querySelectorAll('[data-i18n]').forEach(e => { if (d[e.dataset.i18n]) e.textContent = d[e.dataset.i18n]; });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(e => { if (d[e.dataset.i18nPlaceholder]) e.placeholder = d[e.dataset.i18nPlaceholder]; });
+        document.querySelectorAll('.lang-btn').forEach(b => b.className = b.dataset.lang === state.lang ? 'lang-btn py-2 rounded-xl border border-[#a855f7] bg-[#8b5cf6]/20 text-xs font-bold text-white' : 'lang-btn py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-zinc-300');
+        save(); renderFeed(); renderLiveRooms(); renderVault(); renderStage(); renderProfile(); renderMirrors(); renderCaverneFlux();
+      }
+      function renderStage() {
+        const s = Number(state.stage ?? 3);
+        const fs = computeFrictionScore();
+        const excluded = state.governance.faults >= 3;
+        const canInteract = state.governance.calmQualified && !excluded;
+        document.getElementById('caverneStageBadge').textContent = `Palier ${s}`;
+        const badge = document.getElementById('calmAccessBadge');
+        badge.textContent = excluded ? 'Exclu (3/3)' : (canInteract ? 'Membre qualifié' : 'Lecture seule');
+        document.getElementById('presenceCountEl').textContent = state.presenceCredit;
+        document.getElementById('frictionSummaryEl').textContent = `Fair Score: ${fs} · جلسات صمت: ${state.silenceSessions || 0}`;
+        document.getElementById('salonLockedBanner').classList.toggle('hidden', s >= 1);
+        document.getElementById('salonActiveWrap').classList.toggle('hidden', s < 1);
+        document.getElementById('vaultLockedNotice').classList.toggle('hidden', s >= 3);
+        document.getElementById('vaultUnlockedContent').classList.toggle('hidden', s < 3);
+        document.getElementById('openSealCapsuleModalBtn').classList.toggle('hidden', s < 3);
+        document.getElementById('acoustiqueToggleBtn').textContent = state.acoustiqueOn ? 'ON' : 'OFF';
+        const salonInp = document.getElementById('salonChatInput');
+        salonInp.disabled = !canInteract;
+        salonInp.placeholder = canInteract ? (i18n[state.lang]?.salonPlaceholder || 'Écrire...') : 'Lecture seule · Parrainage requis';
+      }
+      function renderLiveRooms() {
+        const rows = LIVE_ROOMS.filter(r => activeLiveSpec === 'all' || r.spec === activeLiveSpec);
+        document.getElementById('liveRoomsGrid').innerHTML = rows.map(r => `<article class="rounded-2xl bg-[#0e0e16] border border-white/10 p-3.5 flex items-center justify-between gap-2"><div><span class="text-[9px] px-2 py-0.5 rounded-full ${r.live ? 'bg-rose-500/20 text-rose-200' : 'bg-white/10 text-zinc-300'} font-bold">${r.live ? 'EN DIRECT' : 'PROGRAMMÉ'}</span><h3 class="text-xs font-extrabold text-white mt-1.5">${r.title}</h3><p class="text-[10px] text-zinc-400">${r.host} · ${r.spec.toUpperCase()} · ${r.viewers}</p></div><button type="button" onclick="window.__joinRoom('${r.title.replace(/'/g, '')}')" class="px-3 py-1.5 rounded-full border border-[#8b5cf6] bg-[#8b5cf6]/20 text-[10px] font-bold text-white shrink-0">Entrer</button></article>`).join('');
+      }
+      window.__joinRoom = t => toast(`Salle : ${t}`);
+      function renderFeed() {
+        const rtl = state.lang === 'ar';
+        document.getElementById('viewFeed').innerHTML = state.feedVideos.map(v => {
+          const liked = !!state.likes[v.id], saved = !!state.saves[v.id], followed = !!state.follows[v.author];
+          return `<article class="feed-item relative w-full h-full bg-gradient-to-b ${v.bg} flex flex-col justify-end p-4 pb-6">
+            <div class="${rtl ? 'pl-16' : 'pr-16'} space-y-2"><div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-black/45 border border-white/15 text-[10px] font-bold text-purple-200">${v.author}</span><span class="px-2.5 py-0.5 rounded-full bg-[#8b5cf6]/15 text-[9px] font-bold text-purple-300">${v.category}</span></div><p class="text-sm font-semibold text-white">${v.caption}</p><p class="text-[10px] text-zinc-300">${v.audio}</p></div>
+            <div class="absolute ${rtl ? 'left-3' : 'right-3'} bottom-6 z-20 flex flex-col items-center gap-3">
+              <div class="relative mb-1"><div class="w-11 h-11 rounded-full bg-zinc-900 border-2 border-[#a855f7] flex items-center justify-center text-xs font-bold">${v.initials || 'OK'}</div><button type="button" data-action="follow" data-author="${v.author}" class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full text-[11px] font-extrabold text-white ${followed ? 'bg-emerald-500' : 'bg-[#a855f7]'}">${followed ? '✓' : '+'}</button></div>
+              <button type="button" data-action="like" data-id="${v.id}" class="flex flex-col items-center gap-0.5"><span class="action-rail-btn ${liked ? 'is-active text-[#a855f7] heart-pop' : 'text-white'}">♥</span><span class="text-[10px] font-bold">${v.likes + (liked ? 1 : 0)}</span></button>
+              <button type="button" data-action="comment" data-id="${v.id}" class="flex flex-col items-center gap-0.5"><span class="action-rail-btn text-white">💬</span><span class="text-[10px] font-bold">${(state.comments[v.id] || []).length}</span></button>
+              <button type="button" data-action="save" data-id="${v.id}" class="flex flex-col items-center gap-0.5"><span class="action-rail-btn ${saved ? 'is-active text-[#ead4aa]' : 'text-white'}">🔖</span><span class="text-[10px] font-bold">${v.saves + (saved ? 1 : 0)}</span></button>
+              <button type="button" data-action="share" data-id="${v.id}" class="flex flex-col items-center gap-0.5"><span class="action-rail-btn text-white">↗</span><span class="text-[10px] font-bold">${v.shares}</span></button>
+              <button type="button" data-action="audio" data-id="${v.id}" class="w-10 h-10 rounded-full bg-zinc-900 border-2 border-[#a855f7]/75 flex items-center justify-center audio-disc-spin"><span class="w-3 h-3 rounded-full bg-[#a855f7]"></span></button>
+            </div>
+          </article>`;
+        }).join('');
+      }
+      function renderMirrors() {
+        document.getElementById('mirrorChainList').innerHTML = (state.mirrors || []).map(m => `
+          <div class="rounded-xl bg-black/40 border border-white/10 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-1 flex-wrap"><span class="text-[10px] font-bold text-[#ead4aa]">${m.author}</span><div class="flex gap-1"><button type="button" data-mirror-react="heard" data-mid="${m.id}" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[9px]">سمعتك (${m.heard})</button><button type="button" data-mirror-react="passed" data-mid="${m.id}" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[9px]">مرّيت (${m.passed})</button><button type="button" data-mirror-react="promote" data-mid="${m.id}" class="px-2 py-0.5 rounded-full bg-[#8b5cf6]/15 border border-[#a855f7]/40 text-[9px] text-purple-200">${m.promoted ? '✓ نفع' : 'نفع عام'}</button><button type="button" data-mirror-react="report" data-mid="${m.id}" class="px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-[9px] text-rose-200">⚑ (${m.reports || 0})</button></div></div>
+            <p class="text-xs text-white">${m.text}</p>
+            ${m.echo ? `<p class="text-[10px] text-purple-200/85 border-t border-white/10 pt-1">↳ ${m.echo}</p>` : ''}
+          </div>`).join('');
+      }
+      function renderCaverneFlux() {
+        document.getElementById('commonsFilterBar').innerHTML = Object.keys(KIND_LABELS).map(k => `<button type="button" data-ckind="${k}" class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${activeCommonsKind === k ? 'border-[#b48a4a] bg-[#b48a4a]/20 text-[#ead4aa]' : 'border-white/15 bg-white/5 text-zinc-400'}">${KIND_LABELS[k]}</button>`).join('');
+        document.querySelectorAll('[data-ckind]').forEach(b => b.onclick = () => { activeCommonsKind = b.dataset.ckind; renderCaverneFlux(); });
+        const rows = (state.caverneWorks || []).filter(w => activeCommonsKind === 'all' || (w.kind || 'summary') === activeCommonsKind);
+        document.getElementById('caverneFluxList').innerHTML = rows.length ? rows.map(w => `<article class="rounded-2xl bg-[#0e0e16] border border-white/10 p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-[11px] font-bold text-purple-300">${w.author}</span><span class="text-[9px] px-2 py-0.5 rounded-full brass-pill">${KIND_LABELS[w.kind || 'summary']}</span></div><h4 class="font-editorial text-sm font-bold text-white">${w.title}</h4><p class="text-xs text-zinc-300">${w.body}</p></article>`).join('') : '<p class="text-xs text-zinc-500 text-center py-4">لا توجد بطاقات في هذا التصنيف.</p>';
+      }
+      function renderVault() {
+        const list = state.capsules || [], c50 = list.filter(c => Number(c.duration) === 50).length;
+        const locks = list.filter(c => CURRENT_YEAR < Number(c.unlockYear)).length;
+        document.getElementById('vaultTotalCapsulesEl').textContent = list.length;
+        document.getElementById('vaultTotalLocksEl').textContent = locks;
+        document.getElementById('vaultBreakdownLine').textContent = `${c50} × 50 ans / ${list.length - c50} × court`;
+        document.getElementById('vaultCapsulesGrid').innerHTML = list.map((c, i) => {
+          const unlocked = CURRENT_YEAR >= Number(c.unlockYear);
+          return `<article class="vault-card ${i === 0 && c.justSealed ? 'lock-snap-anim' : ''} rounded-2xl p-3 flex items-center gap-3">${relicSVG(Number(c.duration) === 50)}<div class="min-w-0 flex-1"><span class="text-[10px] font-bold ${unlocked ? 'text-emerald-300' : 'text-[#d4b072]'}">${c.createdYear} → ${c.unlockYear} · ${unlocked ? 'Ouvert' : 'Scellé'}</span><p class="font-editorial text-xs text-white truncate">${c.hint}</p><p class="text-[10px] text-zinc-400 mt-0.5">${unlocked ? (c.message || '—') : 'Contenu verrouillé jusqu’à ' + c.unlockYear}</p></div></article>`;
+        }).join('');
+      }
+      function renderExplore() {
+        const q = (document.getElementById('exploreSearchInput').value || '').toLowerCase();
+        document.getElementById('exploreTrendingTags').innerHTML = ['#مكناس', '#فن', '#Ataraxie', '#Éducation'].map(t => `<button type="button" data-tag="${t}" class="tag-pill px-3 py-1 rounded-full bg-[#0e0e16] border border-[#8b5cf6]/45 text-[10px] font-bold">${t}</button>`).join('');
+        document.querySelectorAll('.tag-pill').forEach(b => b.onclick = () => { document.getElementById('exploreSearchInput').value = b.dataset.tag; renderExplore(); });
+        document.getElementById('exploreGrid').innerHTML = state.feedVideos.filter(v => !q || v.caption.toLowerCase().includes(q) || v.author.toLowerCase().includes(q)).map(v => `<div class="rounded-2xl bg-gradient-to-br ${v.bg} border border-white/10 p-3 h-28 flex flex-col justify-between"><span class="text-[10px] font-bold text-purple-200">${v.author}</span><p class="text-[11px] text-white line-clamp-2">${v.caption}</p></div>`).join('');
+      }
+      function renderActivity() {
+        document.getElementById('streetThreadsRow').innerHTML = Object.keys(state.streetThreads).map(k => `<button type="button" data-stkey="${k}" class="px-3 py-1.5 rounded-full text-[11px] font-bold border ${k === activeThread ? 'border-[#a855f7] bg-[#8b5cf6]/20 text-white' : 'border-white/15 bg-white/5 text-zinc-300'}">${state.streetThreads[k].name}</button>`).join('');
+        document.querySelectorAll('[data-stkey]').forEach(b => b.onclick = () => { activeThread = b.dataset.stkey; renderActivity(); });
+        const t = state.streetThreads[activeThread];
+        document.getElementById('streetActiveThreadName').textContent = t.name;
+        document.getElementById('streetChatLog').innerHTML = t.messages.map(m => `<div class="text-xs"><span class="font-bold text-purple-300">${m.from}:</span> ${m.text}</div>`).join('');
+        document.getElementById('activityList').innerHTML = `<div class="p-3 rounded-2xl bg-[#0e0e16] border border-white/10 text-xs">@Amine_Art a aimé votre Pulse</div><div class="p-3 rounded-2xl bg-[#0e0e16] border border-white/10 text-xs">@Sofia_Talks a rejoint La Caverne</div>`;
+      }
+      function renderProfile() {
+        const p = state.profile;
+        document.getElementById('profileDisplayName').textContent = p.name; document.getElementById('profileHandle').textContent = p.handle;
+        document.getElementById('profileLocationLine').textContent = p.location || ''; document.getElementById('profileBioText').textContent = p.bio || '';
+        document.getElementById('profileLinkEl').textContent = p.link || ''; document.getElementById('profilePostsCount').textContent = state.feedVideos.length;
+        document.getElementById('frictionScoreEl').textContent = computeFrictionScore();
+        document.getElementById('commonsCountEl').textContent = (state.caverneWorks || []).length;
+        document.getElementById('caverneUserName').textContent = p.name; document.getElementById('caverneAvatar').textContent = p.initials || 'OK';
+        const img = document.getElementById('profileAvatarImg'), init = document.getElementById('profileAvatarInitials');
+        if (p.avatarUrl) { img.src = p.avatarUrl; img.classList.remove('hidden'); init.classList.add('hidden'); } else { img.classList.add('hidden'); init.classList.remove('hidden'); init.textContent = p.initials || 'OK'; }
+        document.getElementById('authStatusLabel').textContent = state.auth.isGuest ? 'Mode Invité' : (state.auth.loggedIn ? `${(state.auth.mode || 'local').toUpperCase()} · ${p.handle}` : 'Déconnecté');
+        document.querySelectorAll('.profile-tab-btn').forEach(b => b.className = b.dataset.ptab === activeTab ? 'profile-tab-btn py-1.5 rounded-lg border border-[#a855f7] bg-[#8b5cf6]/20 text-[10px] font-bold text-white' : 'profile-tab-btn py-1.5 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-zinc-400');
+        const list = activeTab === 'pulses' ? state.feedVideos : activeTab === 'saved' ? state.feedVideos.filter(v => state.saves[v.id]) : activeTab === 'liked' ? state.feedVideos.filter(v => state.likes[v.id]) : state.drafts;
+        document.getElementById('profileTabContent').innerHTML = list.length ? list.map(v => `<div class="rounded-2xl bg-gradient-to-br ${v.bg || 'from-[#1a1326] to-[#07070b]'} border border-white/10 p-3 h-24 flex flex-col justify-between"><span class="text-[9px] font-bold text-purple-300">${v.category || 'Brouillon'}</span><p class="text-[11px] text-white line-clamp-2">${v.caption}</p></div>`).join('') : '<p class="col-span-2 text-center text-xs text-zinc-500 py-8">...</p>';
+        renderQrMatrix();
+      }
+      function renderSalon() { document.getElementById('salonChatLog').innerHTML = state.salonMessages.map(m => `<div class="text-xs"><span class="font-bold text-purple-300">${m.from}:</span> ${m.text}</div>`).join(''); }
+      function switchTab(t) {
+        const m = { feed: 'viewFeed', explore: 'viewExplore', live: 'viewLive', activity: 'viewActivity', profile: 'viewProfile' };
+        document.querySelectorAll('.layer1-view').forEach(v => v.classList.toggle('hidden', v.id !== m[t]));
+        document.querySelectorAll('.bottom-nav-tab[data-bottom-nav]').forEach(b => b.classList.toggle('active', b.dataset.bottomNav === t));
+        document.querySelectorAll('.top-nav-btn[data-top-nav]').forEach(b => {
+          const active = (t === 'feed' && b.dataset.topNav === 'following') || b.dataset.topNav === t;
+          b.className = active ? 'top-nav-btn text-white border-b-2 border-white pb-0.5' : 'top-nav-btn text-white/55 border-b-2 border-transparent pb-0.5';
+        });
+        if (t === 'explore') renderExplore(); if (t === 'live') renderLiveRooms(); if (t === 'activity') renderActivity(); if (t === 'profile') renderProfile();
+      }
+      document.querySelectorAll('[data-top-nav]').forEach(b => b.onclick = () => switchTab(b.dataset.topNav === 'following' ? 'feed' : b.dataset.topNav));
+      document.querySelectorAll('.bottom-nav-tab[data-bottom-nav]').forEach(b => b.onclick = () => switchTab(b.dataset.bottomNav));
+      document.querySelectorAll('.lspec-btn').forEach(b => b.onclick = () => {
+        activeLiveSpec = b.dataset.lspec;
+        document.querySelectorAll('.lspec-btn').forEach(x => x.className = x === b ? 'lspec-btn px-2.5 py-1 rounded-full border border-[#a855f7] bg-[#8b5cf6]/20 text-[10px] font-bold text-white' : 'lspec-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300');
+        renderLiveRooms();
+      });
+      document.getElementById('openLiveComposerBtn').onclick = () => openComp(false);
+      document.querySelectorAll('[data-inbox-tab]').forEach(b => b.onclick = () => {
+        const isMsg = b.dataset.inboxTab === 'messages';
+        document.getElementById('inboxMessagesPanel').classList.toggle('hidden', !isMsg);
+        document.getElementById('inboxNotifsPanel').classList.toggle('hidden', isMsg);
+        document.querySelectorAll('[data-inbox-tab]').forEach(x => x.className = x === b ? 'inbox-tab-btn py-2 rounded-xl border border-[#a855f7] bg-[#8b5cf6]/20 text-xs font-bold text-white' : 'inbox-tab-btn py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-zinc-300');
+      });
+      window.__switchCaverne = t => {
+        document.querySelectorAll('.caverne-view').forEach(v => v.classList.toggle('hidden', v.id !== 'cview-' + t));
+        document.querySelectorAll('[data-cnav]').forEach(b => b.classList.toggle('active', b.dataset.cnav === t));
+        if (t === 'profil') renderVault(); if (t === 'salon') renderSalon(); if (t === 'flux') { renderMirrors(); renderCaverneFlux(); }
+      };
+      document.querySelectorAll('[data-cnav]').forEach(b => b.onclick = () => window.__switchCaverne(b.dataset.cnav));
+      const openCav = () => {
+        const el = document.getElementById('culturalLayer');
+        el.classList.remove('dragging'); el.style.transform = ''; el.style.opacity = ''; el.classList.add('open');
+        history.pushState({ caverne: true }, '');
+        if (!sealSeen) {
+          sealSeen = true;
+          const fl = document.getElementById('sealFlashOverlay');
+          fl.classList.remove('hidden'); requestAnimationFrame(() => fl.classList.remove('opacity-0'));
+          setTimeout(() => { fl.classList.add('opacity-0'); setTimeout(() => fl.classList.add('hidden'), 350); }, 550);
+        }
+        renderStage(); renderMirrors(); renderCaverneFlux(); renderVault(); renderSilenceDisplay();
+        clearInterval(timer); timer = setInterval(() => score(1), 60000);
+      };
+      const closeCav = () => {
+        const el = document.getElementById('culturalLayer');
+        el.classList.remove('dragging'); el.style.transform = ''; el.style.opacity = ''; el.classList.remove('open');
+        clearInterval(timer);
+      };
+      const cord = document.getElementById('depthCordHandle'), cordLine = document.getElementById('cordLine'), layer = document.getElementById('culturalLayer');
+      let dragStartY = 0, dragging = false;
+      cord.addEventListener('pointerdown', e => { dragging = true; dragStartY = e.clientY; cord.setPointerCapture(e.pointerId); layer.classList.add('dragging'); });
+      cord.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dy = Math.max(0, Math.min(180, e.clientY - dragStartY));
+        cordLine.style.height = (30 + dy * 0.45) + 'px';
+        layer.style.opacity = Math.min(1, dy / 90);
+        layer.style.transform = `translateY(${-100 + (dy / 180) * 100}%)`;
+      });
+      const endDrag = e => {
+        if (!dragging) return; dragging = false;
+        const dy = Math.max(0, e.clientY - dragStartY);
+        cordLine.style.height = '30px';
+        if (dy > 55) openCav(); else closeCav();
+      };
+      cord.addEventListener('pointerup', endDrag); cord.addEventListener('pointercancel', endDrag);
+      cord.onclick = openCav;
+      document.getElementById('closeCulturalBtn').onclick = closeCav;
+      document.getElementById('closeCulturalHandle').onclick = closeCav;
+      window.addEventListener('popstate', () => {
+        const openModal = [...document.querySelectorAll('[id$="Modal"]')].find(m => !m.classList.contains('hidden'));
+        if (openModal) { openModal.classList.add('hidden'); return; }
+        if (layer.classList.contains('open')) { closeCav(); return; }
+      });
+      document.getElementById('startSilenceBtn').onclick = () => {
+        if (silenceInterval) return;
+        silenceInterval = setInterval(() => {
+          silenceLeft = Math.max(0, silenceLeft - 1);
+          renderSilenceDisplay();
+          if (silenceLeft === 0) { clearInterval(silenceInterval); silenceInterval = null; state.silenceSessions = (state.silenceSessions || 0) + 1; score(2); toast('جلسة الصمت مكتملة (+2)'); silenceLeft = 180; renderSilenceDisplay(); }
+        }, 1000);
+        toast('بدأ مؤقت الصمت');
+      };
+      document.getElementById('resetSilenceBtn').onclick = () => { clearInterval(silenceInterval); silenceInterval = null; silenceLeft = 180; renderSilenceDisplay(); };
+      document.getElementById('mirrorForm').onsubmit = e => {
+        e.preventDefault();
+        const wait = Math.ceil(((state.lastMirrorTs || 0) + 15000 - Date.now()) / 1000);
+        if (wait > 0) { toast(`انتظر ${wait} ثانية`); return; }
+        const inp = document.getElementById('mirrorInput'), tx = inp.value.trim();
+        if (!tx) return;
+        if (isBlockedInAnon(tx)) { toast('ممنوع الروابط أو الأرقام في المرايا'); return; }
+        const anon = document.getElementById('mirrorAnonToggle').checked;
+        state.lastMirrorTs = Date.now();
+        state.mirrors.unshift({ id: 'm' + Date.now(), author: anon ? `Lantern #${Date.now().toString().slice(-3)}` : state.profile.handle, text: tx.slice(0, 180), heard: 0, passed: 0, reports: 0, promoted: false, echo: '' });
+        inp.value = ''; score(1); save(); renderMirrors(); toast('تمت الإضافة');
+      };
+      document.getElementById('mirrorChainList').onclick = e => {
+        const b = e.target.closest('button[data-mirror-react]'); if (!b) return;
+        const m = state.mirrors.find(x => x.id === b.dataset.mid); if (!m) return;
+        if (b.dataset.mirrorReact === 'heard') m.heard++;
+        if (b.dataset.mirrorReact === 'passed') m.passed++;
+        if (b.dataset.mirrorReact === 'report') { m.reports = (m.reports || 0) + 1; score(-1); toast('تم تسجيل البلاغ'); }
+        if (b.dataset.mirrorReact === 'promote' && !m.promoted) {
+          m.promoted = true;
+          state.caverneWorks.unshift({ id: 'cw' + Date.now(), kind: 'lived', author: m.author, title: 'إفادة من المرايا', body: m.text, time: 'الآن' });
+          toast('تم التحويل إلى النفع العام');
+        }
+        save(); renderMirrors(); renderCaverneFlux(); renderProfile();
+      };
+      document.getElementById('viewFeed').onclick = e => {
+        const b = e.target.closest('button[data-action]'); if (!b) return;
+        const a = b.dataset.action, id = b.dataset.id;
+        if (a === 'like') state.likes[id] = !state.likes[id];
+        if (a === 'save') state.saves[id] = !state.saves[id];
+        if (a === 'follow') state.follows[b.dataset.author] = !state.follows[b.dataset.author];
+        if (a === 'share') { const v = state.feedVideos.find(x => x.id === id); if (v) v.shares++; toast('Lien copié !'); }
+        if (a === 'audio') toast('Audio actif');
+        if (a === 'comment') { activeCommentId = id; document.getElementById('commentsList').innerHTML = (state.comments[id] || []).map(c => `<div class="text-xs"><span class="font-bold text-purple-300">${c.user}:</span> ${c.text}</div>`).join(''); document.getElementById('commentsModal').classList.remove('hidden'); return; }
+        save(); renderFeed();
+      };
+      document.getElementById('commentForm').onsubmit = e => {
+        e.preventDefault(); const inp = document.getElementById('commentInput'), tx = inp.value.trim(); if (!tx) return;
+        (state.comments[activeCommentId] = state.comments[activeCommentId] || []).push({ user: state.profile.handle, text: tx });
+        score(toxic.some(w => normalizeModText(tx).includes(w)) ? -2 : (tx.length >= 14 ? 1 : 0));
+        inp.value = ''; inp.blur(); document.getElementById('commentsModal').classList.add('hidden'); save(); renderFeed();
+      };
+      const openComp = cav => {
+        document.getElementById('composerStreetFields').classList.toggle('hidden', cav);
+        document.getElementById('composerCaverneFields').classList.toggle('hidden', !cav);
+        document.getElementById('composerModal').classList.remove('hidden');
+      };
+      document.getElementById('openStreetComposerBtn').onclick = () => openComp(false);
+      document.getElementById('openCaverneComposerBtn').onclick = () => openComp(true);
+      document.getElementById('publishPulseBtn').onclick = async () => {
+        const cap = document.getElementById('composerCaptionInput').value.trim(); if (!cap) return;
+        const cat = document.getElementById('composerCategoryInput').value.trim() || 'Rue';
+        state.feedVideos.unshift({ id: 'v' + Date.now(), author: state.profile.handle, initials: state.profile.initials, category: cat, caption: cap, audio: 'Son original', bg: 'from-[#1e122b] via-[#100c18] to-[#07070b]', likes: 0, saves: 0, shares: 0 });
+        document.getElementById('composerCaptionInput').value = ''; document.getElementById('composerModal').classList.add('hidden'); save(); renderFeed(); switchTab('feed'); toast('Pulse publié !');
+        if (hasCloud()) { try { await sbRequest('posts', { method: 'POST', body: JSON.stringify([{ author_handle: state.profile.handle, category: cat, body: cap }]) }); } catch {} }
+      };
+      document.getElementById('saveDraftBtn').onclick = () => {
+        const cap = document.getElementById('composerCaptionInput').value.trim(); if (!cap) return;
+        state.drafts.unshift({ id: 'd' + Date.now(), category: 'Brouillon', caption: cap });
+        document.getElementById('composerCaptionInput').value = ''; document.getElementById('composerModal').classList.add('hidden'); save(); renderProfile(); toast('Brouillon sauvegardé');
+      };
+      document.getElementById('publishCaverneNoteBtn').onclick = async () => {
+        const body = document.getElementById('composerNoteBodyInput').value.trim(); if (!body) return;
+        const kind = document.getElementById('composerCommonsKind').value || 'summary';
+        const title = document.getElementById('composerNoteTitleInput').value.trim() || 'Note';
+        state.caverneWorks.unshift({ id: 'cw' + Date.now(), kind, author: state.profile.handle + '_Caverne', title, body, time: 'À l’instant' });
+        document.getElementById('composerNoteBodyInput').value = ''; document.getElementById('composerModal').classList.add('hidden'); score(1); save(); renderCaverneFlux(); window.__switchCaverne('flux');
+        if (hasCloud()) { try { await sbRequest('caverne_entries', { method: 'POST', body: JSON.stringify([{ author_handle: state.profile.handle, title, body }]) }); } catch {} }
+      };
+      document.getElementById('composerLaunchSealBtn').onclick = () => { document.getElementById('composerModal').classList.add('hidden'); document.getElementById('sealCapsuleModal').classList.remove('hidden'); };
+      document.getElementById('openSealCapsuleModalBtn').onclick = () => document.getElementById('sealCapsuleModal').classList.remove('hidden');
+      document.getElementById('confirmSealCapsuleBtn').onclick = () => {
+        const dur = Number(document.getElementById('capsuleDurationSelect').value || 50);
+        const msg = document.getElementById('capsuleMessageInput').value.trim() || 'Relique scellée.';
+        state.capsules.forEach(c => c.justSealed = false);
+        state.capsules.unshift({ id: 'cap' + Date.now(), hint: document.getElementById('capsuleHintInput').value.trim() || 'Capsule scellée', message: msg, createdYear: CURRENT_YEAR, unlockYear: CURRENT_YEAR + dur, duration: dur, justSealed: true });
+        document.getElementById('sealCapsuleModal').classList.add('hidden'); save(); renderVault(); toast('Relique scellée');
+      };
+      document.getElementById('streetChatForm').onsubmit = async e => {
+        e.preventDefault(); const i = document.getElementById('streetChatInput'); const tx = i.value.trim(); if (!tx) return;
+        const thread = state.streetThreads[activeThread];
+        thread.messages.push({ from: state.profile.handle, text: tx });
+        i.value = ''; save(); renderActivity();
+        if (hasCloud()) { try { await sbRequest('direct_messages', { method: 'POST', body: JSON.stringify([{ from_handle: state.profile.handle, to_handle: thread.name, body: tx }]) }); } catch {} }
+      };
+      document.getElementById('salonChatForm').onsubmit = e => {
+        e.preventDefault();
+        if (!state.governance.calmQualified || state.governance.faults >= 3) { toast('Lecture seule : parrainage requis'); return; }
+        const i = document.getElementById('salonChatInput'), tx = i.value.trim(); if (!tx) return;
+        if (document.getElementById('salonAnonToggle')?.checked && isBlockedInAnon(tx)) { toast('ممنوع الروابط أو الأرقام في الوضع المجهول'); return; }
+        state.salonMessages.push({ from: document.getElementById('salonAnonToggle')?.checked ? 'Anonyme' : state.profile.handle, text: tx }); score(1); i.value = ''; save(); renderSalon();
+      };
+      document.getElementById('acoustiqueToggleBtn').onclick = () => toggleAcoustique();
+      const canvas = document.getElementById('atelierCanvas'), ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#ead4aa'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      let drawing = false;
+      const pt = e => { const r = canvas.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) }; };
+      canvas.addEventListener('pointerdown', e => { drawing = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+      canvas.addEventListener('pointermove', e => { if (!drawing) return; const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+      window.addEventListener('pointerup', () => drawing = false);
+      document.getElementById('clearSketchBtn').onclick = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+      document.getElementById('exportSketchBtn').onclick = () => { const a = document.createElement('a'); a.download = 'pulse15-v15-atelier.png'; a.href = canvas.toDataURL('image/png'); a.click(); toast('PNG exporté'); };
+
+      document.getElementById('openAuthModalBtn').onclick = () => {
+        authProvider = state.auth.mode || 'gmail';
+        document.querySelectorAll('.auth-prov-btn').forEach(b => b.className = b.dataset.authProvider === authProvider ? 'auth-prov-btn py-2 rounded-xl border border-[#a855f7] bg-[#8b5cf6]/20 text-[10px] font-bold text-white' : 'auth-prov-btn py-2 rounded-xl border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300');
+        document.getElementById('authEmailInput').placeholder = authProvider === 'phone' ? '+33 6 00 00 00 00' : authProvider === 'local' ? '@Omar_K' : 'nom@gmail.com';
+        document.getElementById('redeemInviteStatus').textContent = '';
+        document.getElementById('authModal').classList.remove('hidden');
+      };
+      document.querySelectorAll('.auth-prov-btn').forEach(b => b.onclick = () => {
+        authProvider = b.dataset.authProvider;
+        document.querySelectorAll('.auth-prov-btn').forEach(x => x.className = x === b ? 'auth-prov-btn py-2 rounded-xl border border-[#a855f7] bg-[#8b5cf6]/20 text-[10px] font-bold text-white' : 'auth-prov-btn py-2 rounded-xl border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300');
+        document.getElementById('authEmailInput').placeholder = authProvider === 'phone' ? '+33 6 00 00 00 00' : authProvider === 'local' ? '@Omar_K' : 'nom@gmail.com';
+      });
+      document.getElementById('authEmailForm').onsubmit = e => { e.preventDefault(); state.auth = { status: 'local_demo', loggedIn: true, mode: authProvider, isGuest: false }; save(); renderProfile(); document.getElementById('authModal').classList.add('hidden'); toast('Compte mis à jour'); };
+      document.getElementById('continueGuestBtn').onclick = () => { state.auth = { status: 'guest', loggedIn: false, mode: 'guest', isGuest: true }; save(); renderProfile(); document.getElementById('authModal').classList.add('hidden'); };
+      document.getElementById('logoutAccountBtn').onclick = () => { state.auth = { status: 'signed_out', loggedIn: false, mode: 'none', isGuest: false }; save(); renderProfile(); document.getElementById('authModal').classList.add('hidden'); };
+
+      document.getElementById('redeemInviteBtn').onclick = async () => {
+        const code = (document.getElementById('redeemInviteCodeInput').value || '').trim().toUpperCase();
+        const name = (document.getElementById('redeemDisplayNameInput').value || '').trim();
+        let handle = (document.getElementById('redeemHandleInput').value || '').trim();
+        if (!code || !name || !handle) { toast('الرمز + الاسم + @ مطلوبين'); return; }
+        if (!handle.startsWith('@')) handle = '@' + handle;
+
+        if (hasCloud()) {
+          try {
+            const r = await sbRequest(`invites?code=eq.${encodeURIComponent(code)}&select=*`);
+            const inv = r.data?.[0];
+            if (!inv) { document.getElementById('redeemInviteStatus').textContent = 'كود غير صحيح'; return; }
+            if (inv.used_by) { document.getElementById('redeemInviteStatus').textContent = 'الكود مستعمل من قبل'; return; }
+            await sbRequest(`invites?code=eq.${encodeURIComponent(code)}`, { method: 'PATCH', body: JSON.stringify({ used_by: handle, used_at: new Date().toISOString() }) });
+            await sbRequest('members', { method: 'POST', body: JSON.stringify([{ handle, display_name: name, invited_by: inv.invited_by, qualified: true }]) });
+            state.profile = Object.assign({}, state.profile, { name, handle, initials: name.slice(0, 2).toUpperCase(), link: `pulse15.app/${handle}`, invitedBy: inv.invited_by });
+            state.governance.calmQualified = true;
+            save(); renderStage(); renderProfile();
+            document.getElementById('redeemInviteStatus').textContent = `تم الدخول بـ ${handle} (بضمانة ${inv.invited_by})`;
+            toast('تم تفعيل الدعوة');
+            return;
+          } catch (e) { toast('خطأ في السيرفر'); return; }
+        }
+
+        const invites = readInvites();
+        const inv = invites[code];
+        if (!inv) { document.getElementById('redeemInviteStatus').textContent = 'كود غير معروف على هذا الجهاز'; return; }
+        if (inv.usedBy) { document.getElementById('redeemInviteStatus').textContent = 'هذا الكود مستعمل من قبل'; return; }
+        inv.usedBy = handle;
+        inv.usedAt = new Date().toISOString();
+        invites[code] = inv;
+        writeInvites(invites);
+        state.profile = Object.assign({}, state.profile, { name, handle, initials: name.slice(0, 2).toUpperCase(), link: `pulse15.app/${handle}`, invitedBy: inv.invitedBy });
+        state.governance.calmQualified = true;
+        save(); renderStage(); renderProfile();
+        document.getElementById('redeemInviteStatus').textContent = `تم التسجيل بـ ${handle} (دعوة ${inv.invitedBy})`;
+        toast('مرحباً بك في الغرفة الهادئة');
+      };
+
+      const syncInviteModal = () => {
+        document.getElementById('inviteQuotaLabel').textContent = `Invitations : ${state.governance.invitesLeft}/2`;
+        document.getElementById('faultCounterLabel').textContent = `Fautes : ${state.governance.faults}/3`;
+        const blocked = state.governance.faults >= 3 || state.governance.invitesLeft <= 0;
+        document.getElementById('generateInviteCodeBtn').disabled = blocked;
+        if (blocked) document.getElementById('generatedInviteOut').textContent = state.governance.faults >= 3 ? 'Gelé : 3/3 fautes.' : 'Quota épuisé (0/2).';
+      };
+      const openInviteModal = () => { document.getElementById('generatedInviteOut').textContent = ''; syncInviteModal(); document.getElementById('inviteCharterModal').classList.remove('hidden'); };
+      document.getElementById('openInviteCharterBtn').onclick = openInviteModal;
+      document.getElementById('openInviteCharterFromVaultBtn').onclick = openInviteModal;
+      document.getElementById('generateInviteCodeBtn').onclick = async () => {
+        const target = document.getElementById('inviteeHandleInput').value.trim();
+        const checked = document.getElementById('inviteResponsibilityCheck').checked;
+        if (state.governance.faults >= 3) { toast('Invitations gelées'); return; }
+        if (state.governance.invitesLeft <= 0) { toast('Plus d’invitation'); return; }
+        if (!target || !checked) { toast('Identifiant + charte requis'); return; }
+        state.governance.invitesLeft -= 1;
+        state.governance.calmQualified = true;
+        state.governance.invitedList.unshift(target);
+        const code = 'CALM-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+        const invites = readInvites();
+        invites[code] = { code, invitedBy: state.profile.handle, target, usedBy: null, createdAt: Date.now() };
+        writeInvites(invites);
+        document.getElementById('generatedInviteOut').textContent = `${target} → ${code}`;
+        save(); renderStage(); renderProfile(); syncInviteModal(); toast('Invitation générée');
+        if (hasCloud()) { try { await sbRequest('invites', { method: 'POST', body: JSON.stringify([{ code, invited_by: state.profile.handle }]) }); } catch {} }
+      };
+      document.querySelectorAll('[data-sim-fault]').forEach(b => b.onclick = () => {
+        state.governance.faults = Math.min(3, (state.governance.faults || 0) + 1);
+        if (state.governance.faults >= 3) { state.governance.invitesLeft = 0; state.governance.calmQualified = false; toast('Exclusion · Invitations gelées'); }
+        else toast(`Faute ${state.governance.faults}/3 (${b.dataset.simFault})`);
+        save(); renderStage(); renderProfile(); syncInviteModal();
+      });
+      document.getElementById('resetFaultsSimBtn').onclick = () => { state.governance.faults = 0; state.governance.invitesLeft = 2; save(); renderStage(); renderProfile(); syncInviteModal(); toast('Réinitialisé'); };
+      document.getElementById('copyProfileQrBtn').onclick = () => { navigator.clipboard?.writeText(document.getElementById('profileQrCodeLabel').textContent).catch(() => {}); toast('QR copié'); };
+
+      document.getElementById('openEditProfileBtn').onclick = () => {
+        pendingUrl = state.profile.avatarUrl || '';
+        document.getElementById('editNameInput').value = state.profile.name; document.getElementById('editHandleInput').value = state.profile.handle;
+        document.getElementById('editBioInput').value = state.profile.bio; document.getElementById('editLocationInput').value = state.profile.location;
+        document.getElementById('editLinkInput').value = state.profile.link; document.getElementById('editAvatarPreview').textContent = state.profile.initials || 'OK';
+        document.getElementById('editProfileModal').classList.remove('hidden');
+      };
+      document.getElementById('editAvatarFileInput').onchange = e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { pendingUrl = r.result; document.getElementById('editAvatarPreview').innerHTML = `<img src="${pendingUrl}" class="w-full h-full object-cover" />`; }; r.readAsDataURL(f); };
+      document.getElementById('saveProfileBtn').onclick = () => {
+        const name = document.getElementById('editNameInput').value.trim() || 'Omar K.';
+        state.profile = Object.assign({}, state.profile, { name, handle: document.getElementById('editHandleInput').value.trim() || '@Omar_K', bio: document.getElementById('editBioInput').value.trim(), location: document.getElementById('editLocationInput').value.trim(), link: document.getElementById('editLinkInput').value.trim(), avatarUrl: pendingUrl, initials: name.slice(0, 2).toUpperCase() });
+        save(); renderProfile(); document.getElementById('editProfileModal').classList.add('hidden'); toast('Profil enregistré');
+      };
+      document.getElementById('shareProfileBtn').onclick = () => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast('Lien du profil copié'); };
+      document.querySelectorAll('.profile-tab-btn').forEach(b => b.onclick = () => { activeTab = b.dataset.ptab; renderProfile(); });
+      document.getElementById('openSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.remove('hidden');
+      document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
+      document.getElementById('exportBackupBtn').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `pulse15-v15-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000); toast('JSON exporté');
+      };
+      document.getElementById('importBackupInput').onchange = e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        f.text().then(txt => {
+          const parsed = JSON.parse(txt);
+          if (!validateBackupState(parsed)) { toast('JSON غير مطابق لبنية PULSE15'); return; }
+          state = Object.assign({}, base, parsed, { governance: Object.assign({}, base.governance, parsed.governance || {}) }); save(); applyLang(state.lang); toast('JSON importé');
+        }).catch(() => toast('Fichier JSON invalide'));
+      };
+      document.getElementById('refreshCacheBtn').onclick = async () => {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        toast('Cache مسح · جاري التحديث');
+        setTimeout(() => location.reload(), 600);
+      };
+      document.querySelectorAll('.stage-demo-btn').forEach(b => b.onclick = () => { state.stage = Number(b.dataset.setStage); save(); renderStage(); renderVault(); });
+      document.getElementById('openGithubInspectorBtn').onclick = () => { document.getElementById('githubCodePreview').value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; document.getElementById('githubInspectorModal').classList.remove('hidden'); };
+      document.getElementById('copyGithubCodeBtn').onclick = () => { navigator.clipboard?.writeText(document.getElementById('githubCodePreview').value).catch(() => {}); toast('Copié !'); };
+      document.querySelectorAll('[data-close-modal]').forEach(b => b.onclick = () => document.getElementById(b.dataset.closeModal).classList.add('hidden'));
+      document.getElementById('exploreSearchInput').oninput = renderExplore;
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      applyLang(state.lang); renderExplore(); renderLiveRooms(); renderActivity(); renderCaverneFlux(); renderSalon(); renderSilenceDisplay();
+    })();
+  </script>
+</body>
+</html>
