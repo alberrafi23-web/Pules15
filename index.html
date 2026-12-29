@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07070b" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>++15 (PULSE15) v15 — Astrolabe &amp; ἀταραξία</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #07070b;
+      --bg-surface: #0e0e16;
+      --violet-main: #8b5cf6;
+      --violet-bright: #a855f7;
+      --bronze: #b48a4a;
+      --bronze-light: #ead4aa;
+      --patina: #5a6e66;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 10%, #161024 0%, #050508 55%, #030305 100%);
+      color: #f4f4f5;
+      font-family: 'Inter', 'Cairo', sans-serif;
+      height: 100%;
+      overflow: hidden;
+    }
+    html[dir="rtl"] body { font-family: 'Cairo', 'Inter', sans-serif; }
+    .font-editorial { font-family: 'Playfair Display', 'Cairo', Georgia, serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .ariadne-cord {
+      position: relative; z-index: 40; display: flex; flex-direction: column; align-items: center;
+      cursor: grab; user-select: none; touch-action: none; background: transparent; border: 0; padding: 0;
+    }
+    .ariadne-thread { width: 2px; height: 18px; background: linear-gradient(180deg, rgba(234,212,170,0.2), #ead4aa); transition: height 0.16s ease; }
+    .ariadne-knot {
+      width: 28px; height: 28px; border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #f3c669, #7a4b23 72%, #2a180d);
+      border: 1.5px solid rgba(234,212,170,0.85);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 12px rgba(168,85,247,0.45);
+      display: grid; place-items: center; color: #fff6df; font-size: 12px; font-weight: 700;
+    }
+
+    .astrolabe-wrap {
+      position: relative; z-index: 50; height: 68px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, rgba(7,7,11,0.15) 0%, rgba(7,7,11,0.96) 42%);
+      border-top: 1px solid rgba(180,138,74,0.24);
+    }
+    .astrolabe-orbit {
+      position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%) scale(0.78) translateY(18px);
+      width: 290px; height: 148px; opacity: 0; pointer-events: none; transition: all 0.24s cubic-bezier(.2,.9,.3,1);
+    }
+    .astrolabe-wrap.open .astrolabe-orbit { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); pointer-events: auto; }
+    .orbit-btn {
+      position: absolute; width: 56px; height: 56px; border-radius: 999px;
+      border: 1px solid rgba(234,212,170,0.6); background: radial-gradient(circle at 30% 25%, #5b3b1e, #161024 78%);
+      color: #fff6df; font-size: 10px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.65); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    }
+    .orbit-btn.active { border-color: #a855f7; box-shadow: 0 0 16px rgba(168,85,247,0.55); }
+    .orbit-btn[data-tab="feed"],     .orbit-btn[data-tab="flux"]     { left: 6px;   bottom: 18px; }
+    .orbit-btn[data-tab="explore"],  .orbit-btn[data-tab="salon"]    { left: 56px;  bottom: 78px; }
+    .orbit-btn[data-tab="live"],     .orbit-btn[data-tab="composer"] { left: 50%;   top: 2px; transform: translateX(-50%); }
+    .orbit-btn[data-tab="activity"], .orbit-btn[data-tab="atelier"]  { right: 56px; bottom: 78px; }
+    .orbit-btn[data-tab="profile"],  .orbit-btn[data-tab="profil"]   { right: 6px;  bottom: 18px; }
+    .astrolabe-core {
+      width: 60px; height: 60px; border-radius: 999px; border: 2px solid #ead4aa;
+      background: radial-gradient(circle at 35% 30%, #d4a359, #5a381b 65%, #190f29);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.75), 0 0 18px rgba(139,92,246,0.45);
+      color: #fff8e7; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    #culturalLayer {
+      transform: translateY(-100%); opacity: 0; pointer-events: none;
+      box-shadow: 0 30px 90px rgba(139, 92, 246, 0.25);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+    #culturalLayer.dragging { transition: none; }
+    #culturalLayer.open { transform: translateY(0%); opacity: 1; pointer-events: auto; }
+    .grain-overlay {
+      background-image: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15) 0%, transparent 55%),
+                        radial-gradient(rgba(180, 138, 74, 0.05) 1px, transparent 0);
+      background-size: 100% 100%, 18px 18px;
+    }
+    .feed-snap { scroll-snap-type: y mandatory; overflow-y: scroll; }
+    .feed-item { scroll-snap-align: start; scroll-snap-stop: always; }
+    .vault-card {
+      background: linear-gradient(155deg, #16131f 0%, #0e0e16 58%, #07070b 100%);
+      border: 1px solid rgba(180, 138, 74, 0.36);
+      box-shadow: inset 0 1px 0 rgba(168, 85, 247, 0.14), 0 10px 26px rgba(0, 0, 0, 0.62);
+    }
+    .brass-pill { border: 1px solid rgba(180, 138, 74, 0.5); background: linear-gradient(135deg, rgba(180, 138, 74, 0.15) 0%, rgba(139, 92, 246, 0.12) 100%); color: #ead4aa; }
+    @keyframes lockSnap { 0% { transform: translateY(-6px) scale(1.05); opacity: 0.7; } 55% { transform: translateY(2px) scale(0.97); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+    .lock-snap-anim { animation: lockSnap 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .toast-anim { animation: toastIn 0.22s ease-out forwards; }
+    @keyframes discSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .audio-disc-spin { animation: discSpin 6s linear infinite; }
+    @keyframes popHeart { 0% { transform: scale(1); } 45% { transform: scale(1.26); } 100% { transform: scale(1); } }
+    .heart-pop { animation: popHeart 0.28s ease-out; }
+    .action-rail-btn {
+      width: 44px; height: 44px; border-radius: 9999px; background: rgba(14, 14, 22, 0.78); backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(139, 92, 246, 0.48); display: flex; align-items: center; justify-content: center;
+    }
+    .action-rail-btn.is-active { border-color: #a855f7; background: rgba(139, 92, 246, 0.26); }
+
+    /* خاتم التفاعل الجديد في صفحة الضجيج */
+    .seal-ring-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .seal-ring-trigger {
+      width: 48px; height: 48px; border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #a855f7, #3b1c63 62%, #140e1f);
+      border: 1.5px solid rgba(234,212,170,0.8);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.65), 0 0 16px rgba(168,85,247,0.45);
+      color: #fff6df; font-size: 16px; font-weight: 800; cursor: pointer;
+      display: grid; place-items: center; transition: transform 0.2s ease;
+    }
+    .seal-ring-drawer {
+      display: none; flex-direction: column; align-items: center; gap: 8px;
+      padding: 8px 6px; border-radius: 28px;
+      background: rgba(10, 10, 18, 0.88); backdrop-filter: blur(14px);
+      border: 1px solid rgba(180,138,74,0.45);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.72);
+    }
+    .seal-ring-wrap.open .seal-ring-drawer { display: flex; }
+    .seal-ring-wrap.open .seal-ring-trigger { transform: scale(1.06) rotate(25deg); border-color: #ead4aa; }
+
+    details.hidden-acc > summary { list-style: none; cursor: pointer; }
+    details.hidden-acc > summary::-webkit-details-marker { display: none; }
+    .qr-matrix { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; width: 104px; padding: 6px; border-radius: 10px; background: #ffffff; }
+    .qr-cell { width: 100%; aspect-ratio: 1; border-radius: 2px; }
+    .mini-barcode { display: inline-block; height: 11px; width: 42px; background: repeating-linear-gradient(90deg, #ead4aa 0 2px, transparent 2px 4px, #ead4aa 4px 5px, transparent 5px 8px); border-radius: 2px; vertical-align: middle; }
+    .sigil-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .sigil-btn { padding: 8px 4px; border-radius: 10px; border: 1px solid rgba(180,138,74,0.35); background: rgba(12,8,22,0.85); color: #f4f4f5; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .sigil-btn.active { border-color: #ead4aa; background: rgba(139,92,246,0.25); }
+    #sealFlashOverlay { transition: opacity 0.35s ease; }
+  </style>
+</head>
+<body class="flex items-center justify-center">
+  <div id="appShell" class="relative w-full h-full max-w-[440px] bg-[#07070b] text-zinc-100 flex flex-col overflow-hidden sm:rounded-[34px] sm:h-[94vh] sm:border sm:border-white/15">
+    <header class="relative z-30 shrink-0 px-4 pt-2 pb-2 bg-gradient-to-b from-black/95 via-black/75 to-transparent flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1 select-none">
+          <span class="text-[#a855f7] font-extrabold text-sm">++</span>
+          <span class="text-white font-extrabold text-base tracking-tight">15</span>
+          <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-purple-200 font-bold">v15</span>
+        </div>
+        <nav class="flex items-center gap-2.5 text-[12px] font-bold">
+          <button type="button" data-top-nav="following" data-i18n="topFollowing" class="top-nav-btn text-white border-b-2 border-white pb-0.5">Suivant</button>
+          <button type="button" data-top-nav="explore" data-i18n="topExplore" class="top-nav-btn text-white/55 border-b-2 border-transparent pb-0.5">Explorer</button>
+          <button type="button" data-top-nav="live" data-i18n="topLive" class="top-nav-btn text-white/55 border-b-2 border-transparent pb-0.5">En direct</button>
+        </nav>
+      </div>
+      <button id="depthCordHandle" type="button" class="ariadne-cord flex-row gap-1.5 pl-1" aria-label="ἀταραξία">
+        <span class="font-editorial text-[11px] font-bold text-purple-100/90 tracking-widest">ἀταραξία</span>
+        <span class="flex flex-col items-center -mt-2">
+          <span id="cordLine" class="ariadne-thread"></span>
+          <span id="ariadneSigilKnot" class="ariadne-knot">⚷</span>
+        </span>
+      </button>
+    </header>
+
+    <main class="relative flex-1 overflow-hidden">
+      <section id="viewFeed" class="layer1-view feed-snap absolute inset-0 no-scrollbar"></section>
+      <!-- باقي الأقسام والمودالات محفوظة كما هي في v15 -->
+      <section id="viewExplore" class="layer1-view hidden absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-4">
+        <input id="exploreSearchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Rechercher un créateur, #tag..." class="w-full bg-[#0e0e16] border border-white/15 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+        <div id="exploreTrendingTags" class="flex flex-wrap gap-2"></div>
+        <div id="exploreGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+      <section id="viewLive" class="layer1-view hidden absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-3">
+        <div id="liveFriendsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div class="rounded-2xl bg-[#0e0e16] border border-[#8b5cf6]/35 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-white" data-i18n="liveRoomsTitle">Directs par spécialité</h2>
+              <p class="text-[10px] text-zinc-400" data-i18n="liveRoomsSub">Lecture, éducation, musique, contes &amp; récits</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" id="openMediaGateBtn" class="px-2.5 py-1.5 rounded-full brass-pill text-[10px] font-bold">Media Gate</button>
+              <button type="button" id="openLiveComposerBtn" class="px-3 py-1.5 rounded-full bg-[#6d28d9] border border-white/20 text-[10px] font-bold text-white" data-i18n="startLiveBtn">Lancer</button>
+            </div>
+          </div>
+          <div id="liveSpecialtyChips" class="flex flex-wrap gap-1.5">
+            <button type="button" data-lspec="all" class="lspec-btn px-2.5 py-1 rounded-full border border-[#a855f7] bg-[#8b5cf6]/20 text-[10px] font-bold text-white">Tout</button>
+            <button type="button" data-lspec="lecture" class="lspec-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300" data-i18n="specLecture">Lecture</button>
+            <button type="button" data-lspec="education" class="lspec-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300" data-i18n="specEducation">Éducation</button>
+            <button type="button" data-lspec="musique" class="lspec-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300" data-i18n="specMusic">Musique</button>
+            <button type="button" data-lspec="contes" class="lspec-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-[10px] font-bold text-zinc-300" data-i18n="specStories">Contes &amp; Récits</button>
+          </div>
+        </div>
+        <div id="liveRoomsGrid" class="space-y-2.5"></div>
+      </section>
+      <section id="viewActivity" class="layer1-view hidden absolute inset-0 overflow-hidden flex flex-col p-4 pb-3 gap-3">
+        <div class="flex items-center justify-between shrink-0">
+          <h2 class="text-sm font-extrabold text-white" data-i18n="activityTitle">Boîte / DM</h2>
+          <span class="px-2 py-0.5 rounded-full bg-[#8b5cf6]/20 border border-[#a855f7]/50 text-[10px] font-bold text-purple-200">2</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 shrink-0">
+          <button type="button" data-inbox-tab="messages" class="inbox-tab-btn py-2 rounded-xl border border-[#a855f7] bg-[#8b5cf6]/20 text-xs font-bold text-white" data-i18n="inboxMessagesTab">Messages (DM)</button>
+          <button type="button" data-inbox-tab="notifications" class="inbox-tab-btn py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-zinc-300" data-i18n="inboxNotifsTab">Notifications</button>
+        </div>
+        <div id="inboxMessagesPanel" class="flex-1 flex flex-col overflow-hidden gap-2.5">
+          <div id="streetThreadsRow" class="shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          <div class="flex-1 flex flex-col rounded-2xl bg-[#0e0e16] border border-white/10 overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between bg-black/30">
+              <div><p id="streetActiveThreadName" class="text-xs font-extrabold text-white">@Amine_Art</p><p class="text-[10px] text-purple-200/80">En ligne</p></div>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <div id="streetChatLog" class="flex-1 p-3 space-y-2.5 overflow-y-auto no-scrollbar"></div>
+            <form id="streetChatForm" class="p-2.5 border-t border-white/10 flex items-center gap-2 bg-black/30">
+              <input id="streetChatInput" type="text" data-i18n-placeholder="dmPlaceholder" placeholder="Écrire un message privé..." class="flex-1 bg-white/5 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+              <button type="submit" class="px-4 py-2 rounded-full border border-[#8b5cf6] text-xs font-bold text-white" data-i18n="sendBtn">Envoyer</button>
+            </form>
+          </div>
+        </div>
+        <div id="inboxNotifsPanel" class="hidden flex-1 overflow-y-auto no-scrollbar space-y-2.5 pb-4"><div id="activityList" class="space-y-2.5"></div></div>
+      </section>
+      <section id="viewProfile" class="layer1-view hidden absolute inset-0 overflow-y-auto no-scrollbar pb-6">
+        <div class="px-4 pt-3 pb-4 border-b border-white/10 bg-[#0e0e16] space-y-3">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-black/40 border border-white/10">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="authStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              <p id="authStatusLabel" class="text-[11px] font-bold text-zinc-200 truncate">Démo locale · @Omar_K</p>
+            </div>
+            <button id="openAuthModalBtn" type="button" class="shrink-0 px-3 py-1 rounded-full border border-[#8b5cf6] bg-[#8b5cf6]/15 text-[10px] font-bold text-purple-200" data-i18n="authSwitchBtn">Compte</button>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="profileAvatarWrap" class="w-16 h-16 shrink-0 rounded-full bg-zinc-900 border-2 border-[#a855f7] overflow-hidden flex items-center justify-center font-editorial text-lg font-bold text-white">
+                <span id="profileAvatarInitials">OK</span>
+                <img id="profileAvatarImg" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0">
+                <h2 id="profileDisplayName" class="text-base font-extrabold text-white truncate">Omar K.</h2>
+                <p id="profileHandle" class="text-xs text-zinc-400 truncate">@Omar_K</p>
+                <p id="profileLocationLine" class="text-[10px] text-purple-300/80 mt-0.5 truncate">Meknès · Maroc</p>
+              </div>
+            </div>
+            <button id="openSettingsBtn" type="button" class="w-9 h-9 shrink-0 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-sm" aria-label="Paramètres">⚙️</button>
+          </div>
+          <div class="space-y-1">
+            <p id="profileBioText" class="text-xs text-zinc-200">Créateur visuel &amp; explorateur urbain.</p>
+            <a id="profileLinkEl" href="#pulse15" onclick="return false;" class="inline-block text-[11px] font-bold text-[#a855f7] truncate">pulse15.app/@Omar_K</a>
+          </div>
+          <div class="rounded-2xl bg-black/40 border border-[#b48a4a]/35 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-[#ead4aa]">الرموز القديمة والترقية</span>
+              <button type="button" id="promoteMetalBtn" class="px-2.5 py-1 rounded-full brass-pill text-[10px] font-bold">
+                <span id="metalTierLabel">Bronze</span> ↻
+              </button>
+            </div>
+            <div id="sigilGrid" class="sigil-grid"></div>
+          </div>
+          <details class="hidden-acc rounded-2xl bg-black/40 border border-white/10 px-3 py-2">
+            <summary class="text-[11px] font-bold text-purple-200 flex items-center justify-between">
+              <span data-i18n="profileQrSponsorSummary">Code QR &amp; Parrainage (⟁ II)</span>
+              <span class="text-[10px] text-zinc-400">▸</span>
+            </summary>
+            <div class="pt-2.5 space-y-2.5">
+              <div class="flex items-center gap-3">
+                <div id="profileQrMatrix" class="qr-matrix shrink-0"></div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <p id="profileQrCodeLabel" class="text-[10px] font-mono text-[#ead4aa] truncate"></p>
+                  <p id="sponsorStatusLabel" class="text-[10px] text-zinc-300"></p>
+                  <button type="button" id="copyProfileQrBtn" class="px-2.5 py-1 rounded-full border border-[#8b5cf6]/50 bg-[#8b5cf6]/15 text-[10px] font-bold text-purple-200" data-i18n="copyQrBtn">Copier QR</button>
+                </div>
+              </div>
+              <button type="button" id="openInviteCharterBtn" class="w-full py-2 rounded-xl brass-pill text-[11px] font-bold" data-i18n="inviteCharterBtn">Charte &amp; Inviter (2 max)</button>
+            </div>
+          </details>
+          <details class="hidden-acc rounded-2xl bg-black/40 border border-[#b48a4a]/30 px-3 py-2">
+            <summary class="text-[11px] font-bold text-[#ead4aa] flex items-center justify-between">
+              <span>استرجاع بلا جيميل ولا صورة (2 من 3)</span>
+              <span class="text-[10px] text-zinc-400">▸</span>
+            </summary>
+            <div class="pt-2 space-y-2 text-[10px] text-zinc-300">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" id="exportRecoveryKitBtn" class="px-2.5 py-1.5 rounded-xl brass-pill font-bold">بطاقة استرجاع مشفرة</button>
+                <span id="guardianApprovalLabel" class="text-purple-200">أوصياء: 0/2</span>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" id="approveGuardianBtn" class="flex-1 py-1.5 rounded-xl border border-[#8b5cf6]/50 bg-[#8b5cf6]/15 font-bold text-purple-200">+ تأكيد وصي</button>
+                <button type="button" id="recoverAccountBtn" class="flex-1 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 font-bold text-emerald-300">استرجاع الملكية</button>
+              </div>
+            </div>
+          </details>
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div class="rounded-xl bg-black/40 border border-white/10 py-2 text-center"><strong id="profilePostsCount" class="block text-sm font-extrabold text-white">2</strong><span class="text-[10px] text-zinc-400" data-i18n="postsStat">Pulses</span></div>
+            <div class="rounded-xl bg-black/40 border border-white/10 py-2 text-center"><strong id="frictionScoreEl" class="block text-sm font-extrabold text-[#ead4aa]">12</strong><span class="text-[10px] text-zinc-400">Fair Score</span></div>
+            <div class="rounded-xl bg-black/40 border border-white/10 py-2 text-center"><strong id="commonsCountEl" class="block text-sm font-extrabold text-purple-200">1</strong><span class="text-[10px] text-zinc-400">Commons</span></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button id="openEditProfileBtn" type="button" class="py-2 rounded-xl border border-[#8b5cf6] bg-[#8b5cf6]/20 text-xs font-bold text-white" data-i18n="editProfileBtn">Modifier le profil</button>
+            <button id="shareProfileBtn" type="button" class="py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-zinc-200" data-i18n="shareProfileBtn">Partager le profil</button>
+          </div>
+        </div>
+        <div class="sticky top-0 z-10 px-4 py-2.5 bg-[#07070b]/95 border-b border-white/10 grid grid-cols-4 gap-1.5">
+          <button type="button" data-ptab="pulses" class="profile-tab-btn py-1.5 rounded-lg border border-[#a855f7] bg-[#8b5cf6]/20 text-[10px] font-bold text-white" data-i18n="tabPulses">Pulses</button>
+          <button type="button" data-ptab="saved" class="profile-tab-btn py-1.5 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-zinc-400" data-i18n="tabSaved">Enregistrés</button>
+          <button type="button" data-ptab="liked" class="profile-tab-btn py-1.5 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-zinc-400" data-i18n="tabLiked">Aimés</button>
+          <button type="button" data-ptab="drafts" class="profile-tab-btn py-1.5 rounded-lg border border-white/10 bg-white/5 text-[10px] font-bold text-zinc-400" data-i18n="tabDrafts">Brouillons</button>
+        </div>
+        <div id="profileTabContent" class="p-4 grid grid-cols-2 gap-2.5"></div>
+      </section>
+    </main>
+
+    <div id="astrolabeWrap" class="astrolabe-wrap shrink-0">
+      <div id="astrolabeOrbit" class="astrolabe-orbit"></div>
+      <button type="button" id="astrolabeCoreBtn" class="astrolabe-core" aria-label="Astrolabe">✦</button>
+    </div>
+
+    <div id="sealFlashOverlay" class="pointer-events-none opacity-0 hidden absolute inset-0 z-50 bg-[#07070b]/95 flex flex-col items-center justify-center gap-2">
+      <div class="font-editorial text-4xl text-[#ead4aa] tracking-widest">⟁ II · ἀταραξία</div>
+      <p class="text-[11px] uppercase tracking-[0.25em] text-purple-200/80" data-i18n="sealBanner">Sceau · Espace calme</p>
+    </div>
+
+    <div id="culturalLayer" class="absolute inset-0 z-40 bg-[#07070b] flex flex-col overflow-hidden grain-overlay pb-[72px]">
+      <header class="shrink-0 px-4 pt-2 pb-2.5 border-b border-white/10 bg-[#0e0e16]/95">
+        <button id="closeCulturalHandle" type="button" class="mx-auto mb-1.5 w-12 h-1.5 rounded-full bg-white/25 block"></button>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-editorial text-lg font-bold text-white" data-i18n="culturalTitle">La Caverne</h2>
+              <span class="text-[9px] px-2 py-0.5 rounded-full border border-[#b48a4a]/50 bg-[#1a1424] text-[#ead4aa]">⟁ II · ἀταραξία</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-1 text-[10px]">
+              <span class="brass-pill px-2 py-0.5 rounded-full font-bold" id="caverneStageBadge">Palier 3</span>
+              <span id="calmAccessBadge" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-zinc-300">Lecture seule</span>
+              <span class="text-purple-200/80"><span data-i18n="presenceLabel">Présence</span>: <strong id="presenceCountEl" class="text-[#ead4aa]">12</strong></span>
+            </div>
+          </div>
+          <button id="closeCulturalBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/10 border border-[#8b5cf6]/60 text-[11px] font-bold text-white" data-i18n="returnStreet">↑ La Rue</button>
+        </div>
+      </header>
+      <div class="relative flex-1 overflow-hidden">
+        <section id="cview-flux" class="caverne-view absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-3">
+          <div class="rounded-2xl border border-[#b48a4a]/30 bg-[#12101a] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div><p class="text-[11px] font-bold text-[#ead4aa]" data-i18n="keysTitle">Clés de Passage</p><p id="frictionSummaryEl" class="text-[10px] text-zinc-400">Friction équitable active</p></div>
+            <button type="button" onclick="window.__switchCaverne('profil')" class="shrink-0 px-3 py-1 rounded-full brass-pill text-[10px] font-bold" data-i18n="openVaultBtn">Le Caveau</button>
+          </div>
+          <div class="rounded-2xl bg-[#0e0e16] border border-[#b48a4a]/35 p-3 flex items-center justify-between gap-2">
+            <div><p class="text-xs font-bold text-[#ead4aa]" data-i18n="silenceTimerTitle">Minuteur de silence (3 min)</p><p id="silenceTimerDisplay" class="text-[11px] font-mono text-purple-200">03:00</p></div>
+            <div class="flex gap-1.5">
+              <button id="startSilenceBtn" type="button" class="px-3 py-1.5 rounded-full brass-pill text-[10px] font-bold" data-i18n="startBtn">Démarrer</button>
+              <button id="resetSilenceBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-[10px] text-zinc-300">↺</button>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#0e0e16] border border-[#b48a4a]/40 p-3.5 space-y-2">
+            <div class="flex items-center justify-between"><p class="text-xs font-extrabold text-[#ead4aa]">سجل العبارات الدائم · Chaîne</p><span class="text-[10px] text-zinc-400">لا يُمسح</span></div>
+            <form id="chainForm" class="flex gap-2">
+              <input id="chainInput" type="text" placeholder="أضف سطراً متسلسلاً..." class="flex-1 bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="submit" class="px-3 py-2 rounded-xl brass-pill text-[11px] font-bold">تثبيت</button>
+            </form>
+            <div id="chainList" class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
+          </div>
+          <div class="rounded-2xl bg-[#0e0e16] border border-[#8b5cf6]/35 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div><p class="text-xs font-extrabold text-white" data-i18n="mirrorTitle">Miroir Anonyme · مرايا بلا اسم</p><p class="text-[10px] text-zinc-400" data-i18n="mirrorRule">Sans jugement · Sans liens ni numéros</p></div>
+              <label class="flex items-center gap-1.5 text-[10px] text-purple-200"><input id="mirrorAnonToggle" type="checkbox" class="accent-[#a855f7]" checked /><span data-i18n="anonLabel">Anonyme</span></label>
+            </div>
+            <form id="mirrorForm" class="flex gap-2">
+              <input id="mirrorInput" type="text" data-i18n-placeholder="mirrorPlaceholder" placeholder="Partagez une réflexion courte..." class="flex-1 bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+              <button type="submit" class="px-3.5 rounded-xl border border-[#8b5cf6] bg-[#8b5cf6]/20 text-[11px] font-bold text-white" data-i18n="mirrorPostBtn">Miroir</button>
+            </form>
+            <div id="mirrorChainList" class="space-y-2"></div>
+          </div>
+          <div id="commonsFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="caverneFluxList" class="space-y-3"></div>
+        </section>
+        <section id="cview-salon" class="caverne-view hidden absolute inset-0 flex flex-col p-4 pb-4 overflow-hidden">
+          <div id="salonLockedBanner" class="hidden m-auto text-center p-5 rounded-3xl vault-card space-y-2 max-w-[300px]"><p class="text-xl text-[#b48a4a]">⚷</p><h3 class="font-editorial text-sm font-bold text-white">Seuil</h3><p class="text-[11px] text-zinc-400" data-i18n="salonLockedDesc">Palier 1 requis.</p></div>
+          <div id="salonActiveWrap" class="flex-1 flex flex-col overflow-hidden">
+            <div class="flex-1 flex flex-col rounded-2xl bg-[#0e0e16] border border-white/10 overflow-hidden">
+              <div class="px-3.5 py-2.5 border-b border-white/10 bg-black/30 flex items-center justify-between"><div><p class="text-xs font-extrabold text-white">@Nadia_Philo</p><p class="text-[10px] text-purple-200/80" data-i18n="salonSub">Salon calme</p></div><label class="flex items-center gap-1 text-[10px] text-zinc-300"><input id="salonAnonToggle" type="checkbox" class="accent-[#a855f7]" /><span data-i18n="anonLabel">Anonyme</span></label></div>
+              <div id="salonChatLog" class="flex-1 p-3 space-y-2.5 overflow-y-auto no-scrollbar"></div>
+              <form id="salonChatForm" class="p-2.5 border-t border-white/10 flex items-center gap-2 bg-black/30">
+                <input id="salonChatInput" type="text" data-i18n-placeholder="salonPlaceholder" placeholder="Écrire un message calme..." class="flex-1 bg-white/5 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#a855f7]" />
+                <button type="submit" class="px-4 py-2 rounded-full border border-[#8b5cf6] text-xs font-bold text-white" data-i18n="sendBtn">Envoyer</button>
+              </form>
+            </div>
+          </div>
+        </section>
+        <section id="cview-atelier" class="caverne-view hidden absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-3">
+          <div class="rounded-2xl bg-[#110f1a] border border-[#8b5cf6]/35 p-3.5 flex items-center justify-between gap-2">
+            <div><p class="text-xs font-bold text-white" data-i18n="acoustiqueTitle">Acoustique d'Époque</p><p class="text-[10px] text-zinc-400" data-i18n="acoustiqueSub">Chaleur bande magnétique</p></div>
+            <button id="acoustiqueToggleBtn" type="button" class="px-3 py-1.5 rounded-full border border-white/20 bg-white/5 text-[10px] font-bold text-zinc-300">OFF</button>
+          </div>
+          <div class="rounded-2xl bg-[#0e0e16] border border-white/10 p-3.5 space-y-2">
+            <div class="flex items-center justify-between"><p class="text-xs font-extrabold text-white" data-i18n="sketchpadTitle">Carnet d'encre</p><div class="flex gap-2"><button id="exportSketchBtn" type="button" class="text-[10px] font-bold text-[#ead4aa]">PNG</button><button id="clearSketchBtn" type="button" class="text-[10px] font-bold text-purple-300">Effacer</button></div></div>
+            <canvas id="atelierCanvas" width="380" height="144" class="w-full h-36 rounded-xl bg-[#07070b] border border-[#b48a4a]/35 touch-none"></canvas>
+          </div>
+        </section>
+        <section id="cview-profil" class="caverne-view hidden absolute inset-0 overflow-y-auto no-scrollbar p-4 pb-6 space-y-4">
+          <div class="rounded-2xl bg-[#0e0e16] border border-white/10 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="caverneAvatar" class="w-11 h-11 rounded-full border-2 border-[#a855f7] bg-zinc-900 flex items-center justify-center font-editorial font-bold text-white">OK</div>
+              <div class="min-w-0"><h3 id="caverneUserName" class="text-sm font-extrabold text-white truncate">Omar K.</h3><p class="text-[10px] text-purple-200/80" data-i18n="caverneBio">Silence &amp; mémoire.</p></div>
+            </div>
+            <button type="button" id="openInviteCharterFromVaultBtn" class="px-3 py-1.5 rounded-full brass-pill text-[10px] font-bold shrink-0" data-i18n="inviteBtn">Inviter</button>
+          </div>
+          <div id="leCaveauSection" class="rounded-3xl bg-[#0f0d16] border border-[#b48a4a]/40 p-3.5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div><h4 class="font-editorial text-sm font-bold text-[#ead4aa]" data-i18n="caveauTitle">Le Caveau · Scellé Temporel</h4><p class="text-[10px] text-zinc-400" data-i18n="caveauPrivateHint">Visible uniquement dans La Caverne</p></div>
+              <button id="openSealCapsuleModalBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-full brass-pill text-[10px] font-bold">+ <span data-i18n="sealNewBtn">Sceller</span></button>
+            </div>
+            <div id="vaultLockedNotice" class="hidden rounded-2xl bg-black/50 border border-[#5a6e66]/50 p-4 text-center space-y-1"><p class="text-xs font-bold text-white" data-i18n="vaultLockedTitle">Palier 3 requis</p></div>
+            <div id="vaultUnlockedContent" class="space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="vault-card rounded-2xl p-3"><span class="text-[10px] text-zinc-400" data-i18n="vaultCapsulesLabel">Capsules</span><strong id="vaultTotalCapsulesEl" class="block font-editorial text-xl font-bold text-[#ead4aa]">3</strong></div>
+                <div class="vault-card rounded-2xl p-3"><span class="text-[10px] text-zinc-400" data-i18n="vaultLocksLabel">Verrous actifs</span><strong id="vaultTotalLocksEl" class="block font-editorial text-xl font-bold text-purple-200">3</strong></div>
+              </div>
+              <p id="vaultBreakdownLine" class="text-[10px] text-zinc-400 text-center">2 × 50 ans / 1 × court</p>
+              <div id="vaultCapsulesGrid" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="toastBox" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[65] px-4 py-2 rounded-full bg-zinc-900 border border-[#a855f7] text-xs font-bold text-white toast-anim"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const KEY = 'pulse15_dual_final_v15';
+      const base = {
+        lang: localStorage.getItem('pulse15_lang') || 'fr',
+        profile: { name: 'Omar K.', handle: '@Omar_K', initials: 'OK', sigil: 'key', metalIndex: 0 },
+        likes: {}, saves: {}, follows: {},
+        comments: { v1: [{ user: '@Amine_Art', text: 'المشهد ديال مكناس هادئ وزوين' }] },
+        feedVideos: [
+          { id: 'v1', author: '@Omar_K', initials: 'OK', category: 'Rue · #Éducation', caption: 'العشوائية والشارع المغربي... #مكناس #فن', audio: 'Son original · Omar K.', bg: 'from-[#1a1326] via-[#0e0e16] to-[#07070b]', likes: 1240, saves: 184, shares: 94, mediaUrl: '', mediaType: '' },
+          { id: 'v2', author: '@Amine_Art', initials: 'AA', category: 'Art', caption: 'Esquisse nocturne #Art #Sketch', audio: 'Nocturne · Amine Art', bg: 'from-[#101c24] via-[#0b1018] to-[#07070b]', likes: 876, saves: 215, shares: 63, mediaUrl: '', mediaType: '' }
+        ]
+      };
+      const savedRaw = JSON.parse(localStorage.getItem(KEY) || '{}');
+      let state = Object.assign({}, base, savedRaw, { profile: Object.assign({}, base.profile, savedRaw.profile || {}) });
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+      const toast = m => { const b = document.getElementById('toastBox'); b.textContent = m; b.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => b.classList.add('hidden'), 2200); };
+
+      function renderFeed() {
+        const rtl = state.lang === 'ar';
+        document.getElementById('viewFeed').innerHTML = state.feedVideos.map(v => {
+          const liked = !!state.likes[v.id], saved = !!state.saves[v.id], followed = !!state.follows[v.author];
+          const mediaHtml = v.mediaUrl
+            ? (v.mediaType === 'video' ? `<video src="${v.mediaUrl}" class="absolute inset-0 w-full h-full object-cover" controls playsinline loop></video>` : `<img src="${v.mediaUrl}" alt="" class="absolute inset-0 w-full h-full object-cover" />`)
+            : '';
+          return `<article class="feed-item relative w-full h-full bg-gradient-to-b ${v.bg} flex flex-col justify-end p-4 pb-6 overflow-hidden">
+            ${mediaHtml}
+            <div class="relative z-10 ${rtl ? 'pl-16' : 'pr-16'} space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-black/60 border border-white/15 text-[10px] font-bold text-purple-200">${v.author}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#8b5cf6]/25 text-[9px] font-bold text-purple-200">${v.category}</span>
+              </div>
+              <p class="text-sm font-semibold text-white drop-shadow">${v.caption}</p>
+              <p class="text-[10px] text-zinc-200">${v.audio}</p>
+            </div>
+            <div class="absolute ${rtl ? 'left-3' : 'right-3'} bottom-6 z-20 flex flex-col items-center gap-2.5">
+              <div class="relative mb-1">
+                <div class="w-11 h-11 rounded-full bg-zinc-900 border-2 border-[#a855f7] flex items-center justify-center text-xs font-bold">${v.initials || 'OK'}</div>
+                <button type="button" data-action="follow" data-author="${v.author}" class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full text-[11px] font-extrabold text-white ${followed ? 'bg-emerald-500' : 'bg-[#a855f7]'}">${followed ? '✓' : '+'}</button>
+              </div>
+              <div class="seal-ring-wrap" data-seal-wrap="${v.id}">
+                <div class="seal-ring-drawer">
+                  <button type="button" data-action="like" data-id="${v.id}" class="flex flex-col items-center gap-0.5"><span class="action-rail-btn ${liked ? 'is-active text-[#a855f7] heart-pop' : 'text-white'}">♥</span><span class="text-[10px] font-bold">${v.likes + (liked ? 1 : 0)}</span></button>
+                  <button type="button" data-action="comment" data-id="${v.id}" class="flex flex-col items-center gap-0.5"><span class="action-rail-btn text-white">💬</span><span class="text-[10px] font-bold">${(state.comments[v.id] || []).length}</span></button>
+                  <button type="button" data-action="save" data-id="${v.id}" class="flex flex-col items-center gap-0.5"><span class="action-rail-btn ${saved ? 'is-active text-[#ead4aa]' : 'text-white'}">🔖</span><span class="text-[10px] font-bold">${v.saves + (saved ? 1 : 0)}</span></button>
+                  <button type="button" data-action="share" data-id="${v.id}" class="flex flex-col items-center gap-0.5"><span class="action-rail-btn text-white">↗</span><span class="text-[10px] font-bold">${v.shares}</span></button>
+                  <button type="button" data-action="audio" data-id="${v.id}" class="w-10 h-10 rounded-full bg-zinc-900 border-2 border-[#a855f7]/75 flex items-center justify-center audio-disc-spin"><span class="w-3 h-3 rounded-full bg-[#a855f7]"></span></button>
+                </div>
+                <button type="button" data-action="seal-toggle" data-id="${v.id}" class="seal-ring-trigger" aria-label="خاتم التفاعل">⚷</button>
+              </div>
+            </div>
+          </article>`;
+        }).join('');
+      }
+
+      document.getElementById('viewFeed').addEventListener('click', e => {
+        const toggleBtn = e.target.closest('button[data-action="seal-toggle"]');
+        if (toggleBtn) {
+          const wrap = toggleBtn.closest('.seal-ring-wrap');
+          const wasOpen = wrap?.classList.contains('open');
+          document.querySelectorAll('.seal-ring-wrap.open').forEach(w => w.classList.remove('open'));
+          if (wrap && !wasOpen) wrap.classList.add('open');
+          return;
+        }
+        const b = e.target.closest('button[data-action]');
+        if (!b) {
+          document.querySelectorAll('.seal-ring-wrap.open').forEach(w => w.classList.remove('open'));
+          return;
+        }
+        const a = b.dataset.action, id = b.dataset.id;
+        if (a === 'like') state.likes[id] = !state.likes[id];
+        if (a === 'save') state.saves[id] = !state.saves[id];
+        if (a === 'follow') state.follows[b.dataset.author] = !state.follows[b.dataset.author];
+        if (a === 'share') { const v = state.feedVideos.find(x => x.id === id); if (v) v.shares++; toast('Lien copié !'); }
+        if (a === 'audio') toast('Audio actif');
+        save();
+        renderFeed();
+      });
+
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+      renderFeed();
+    })();
+  </script>
+</body>
+</html>
