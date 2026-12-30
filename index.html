@@ -1,0 +1,1508 @@
+```html
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07080b" />
+  <title>PULSE15 v15 — La Rue · ONDE 23/24 · Le Caveau</title>
+  <style>
+    :root {
+      --obsidian: #07080b;
+      --surface: #0e1017;
+      --surface-2: #151424;
+      --gold: #e6b85c;
+      --gold-soft: #f3d79c;
+      --violet: #8b5cf6;
+      --violet-soft: #c4b5fd;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --text: #f5f5f7;
+      --muted: #9ca3af;
+      --line: rgba(230, 184, 92, 0.24);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--obsidian);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .hidden { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Shell */
+    .shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 468px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 20% 8%, rgba(139, 92, 246, 0.16), var(--obsidian) 55%);
+      overflow: hidden;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(7, 8, 11, 0.95);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-title { font-size: 13px; font-weight: 800; color: var(--gold-soft); white-space: nowrap; }
+    .nav-tabs { display: flex; align-items: center; gap: 8px; overflow-x: auto; }
+    .nav-tab {
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tab.active { color: #fff; border-bottom-color: var(--gold); }
+
+    .ataraxia-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 184, 92, 0.55);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(230, 184, 92, 0.14));
+      color: var(--gold-soft);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Stage & feed */
+    .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+    .view { position: absolute; inset: 0; overflow-y: auto; padding: 14px; }
+    .feed-view { padding: 0; scroll-snap-type: y mandatory; overflow-y: scroll; }
+
+    .slide {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 14px 28px;
+      overflow: hidden;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 75% 28%, rgba(139, 92, 246, 0.24), transparent 55%),
+        linear-gradient(180deg, rgba(7, 8, 11, 0.18) 0%, rgba(7, 8, 11, 0.92) 100%);
+      pointer-events: none;
+    }
+
+    .slide-copy { position: relative; z-index: 10; padding-left: 64px; padding-right: 64px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(14, 16, 23, 0.85);
+      border: 1px solid rgba(230, 184, 92, 0.4);
+      color: var(--gold-soft);
+    }
+
+    .slide-controls {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-left: 64px;
+    }
+
+    /* Left-docked ONDE 23/24 Pod */
+    .onde-dock {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .onde-pod-btn {
+      width: 48px;
+      height: 128px;
+      border-radius: 24px;
+      border: 1px solid rgba(230, 184, 92, 0.75);
+      background: radial-gradient(circle at 50% 18%, rgba(230, 184, 92, 0.25), rgba(21, 20, 36, 0.96) 65%, var(--obsidian));
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.72), 0 0 18px rgba(139, 92, 246, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px;
+      cursor: pointer;
+      color: var(--gold-soft);
+    }
+
+    .onde-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 32% 30%, #fde68a, var(--violet) 70%, #1c1030);
+      border: 1px solid #fff6df;
+    }
+
+    .onde-label {
+      writing-mode: vertical-rl;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    .onde-collapse {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(14, 16, 23, 0.92);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 9px;
+      cursor: pointer;
+    }
+
+    .onde-restore {
+      position: absolute;
+      left: 10px;
+      bottom: 16px;
+      z-index: 25;
+    }
+
+    /* Right action ring */
+    .action-ring {
+      position: absolute;
+      right: 10px;
+      bottom: 24px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seal-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold-soft);
+      background: radial-gradient(circle at 35% 30%, var(--violet), #3b1c63 65%, #120c1d);
+      color: #fff8e7;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.5);
+    }
+
+    .ring-drawer {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border-radius: 24px;
+      background: rgba(10, 11, 17, 0.94);
+      border: 1px solid rgba(230, 184, 92, 0.45);
+    }
+    .ring-wrap.open .ring-drawer { display: flex; }
+
+    .ring-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      background: rgba(24, 21, 40, 0.9);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .ring-btn.active { border-color: var(--gold); background: rgba(139, 92, 246, 0.35); }
+    .ring-num { font-size: 9px; color: var(--muted); font-weight: 700; }
+
+    /* Bottom astrolabe dock */
+    .astrolabe {
+      position: relative;
+      z-index: 35;
+      flex-shrink: 0;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 8, 11, 0.98);
+      border-top: 1px solid var(--line);
+    }
+
+    .astrolabe-orbit {
+      position: absolute;
+      bottom: 62px;
+      left: 50%;
+      width: 304px;
+      height: 146px;
+      transform: translateX(-50%) scale(0.82) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .astrolabe.open .astrolabe-orbit {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) scale(1) translateY(0);
+    }
+
+    .orbit-node {
+      position: absolute;
+      width: 60px;
+      height: 54px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 184, 92, 0.65);
+      background: radial-gradient(circle at 30% 25%, #5b3b1e, #151024 78%);
+      color: #fff6df;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .orbit-node.active { border-color: var(--violet); box-shadow: 0 0 14px rgba(139, 92, 246, 0.65); }
+    .orbit-node[data-tab="feed"] { left: 4px; bottom: 14px; }
+    .orbit-node[data-tab="explore"] { left: 58px; bottom: 76px; }
+    .orbit-node[data-tab="live"] { left: 50%; top: 2px; transform: translateX(-50%); }
+    .orbit-node[data-tab="activity"] { right: 58px; bottom: 76px; }
+    .orbit-node[data-tab="profile"] { right: 4px; bottom: 14px; }
+
+    .astrolabe-core {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      border: 2px solid var(--gold-soft);
+      background: radial-gradient(circle at 35% 30%, var(--gold), #5a381b 65%, #180f29);
+      color: #fff8e7;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.45);
+    }
+
+    /* Cards & controls */
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      border: 1px solid rgba(230, 184, 92, 0.45);
+      background: rgba(139, 92, 246, 0.2);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: var(--obsidian); border-color: var(--gold-soft); font-weight: 800; }
+    .btn-violet { background: var(--violet); color: #fff; border-color: var(--violet-soft); font-weight: 800; }
+
+    .field, .area, .sel {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 9px 11px;
+      color: #fff;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .pill {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--gold); color: var(--obsidian); border-color: var(--gold-soft); font-weight: 800; }
+
+    /* La Caverne drawer (culturalLayer) */
+    .drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.16), var(--obsidian) 58%);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s ease, opacity 0.25s ease;
+    }
+    .drawer.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+
+    .capsule-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(150deg, #19142a, #0c101b 65%, var(--obsidian));
+      margin-bottom: 10px;
+    }
+    .capsule-item[data-tier="long"] { border-color: rgba(34, 211, 238, 0.65); }
+    .capsule-item[data-tier="medium"] { border-color: rgba(230, 184, 92, 0.65); }
+    .capsule-item[data-tier="open"] { border-color: rgba(52, 211, 153, 0.65); }
+
+    /* Modals */
+    .modal {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 396px;
+      max-height: 90%;
+      overflow-y: auto;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #171328, #0c0d16 55%, var(--obsidian));
+      border: 1px solid rgba(230, 184, 92, 0.45);
+      padding: 15px;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #171228;
+      border: 1px solid var(--gold-soft);
+      color: var(--gold-soft);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-title">La Rue · الشارع</span>
+        <nav class="nav-tabs" aria-label="Navigation">
+          <button type="button" class="nav-tab active" data-nav="feed">Suivant</button>
+          <button type="button" class="nav-tab" data-nav="explore">Explorer</button>
+          <button type="button" class="nav-tab" data-nav="live">En direct</button>
+        </nav>
+      </div>
+      <button type="button" id="openCaverneBtn" class="ataraxia-btn">ἀταραξία · الكهف</button>
+    </header>
+
+    <!-- Main stage -->
+    <main class="stage">
+      <!-- La Rue feed -->
+      <section id="viewFeed" class="view feed-view no-scrollbar"></section>
+
+      <!-- Left-docked collapsible ONDE 23/24 Pod -->
+      <aside id="ondePod" class="onde-dock" aria-label="ONDE 23/24">
+        <button type="button" id="openOndeBtn" class="onde-pod-btn" title="Ouvrir ONDE 23/24">
+          <span class="onde-dot"></span>
+          <span class="onde-label">ONDE 23/24</span>
+          <span id="ondePodIcon" style="font-size:11px;">▶</span>
+        </button>
+        <button type="button" id="hideOndeBtn" class="onde-collapse" title="Replier">✕</button>
+      </aside>
+      <button type="button" id="restoreOndeBtn" class="btn onde-restore hidden">ONDE 23/24 · البودكاست</button>
+
+      <!-- Explorer -->
+      <section id="viewExplore" class="view no-scrollbar hidden">
+        <input id="exploreSearch" class="field" placeholder="Rechercher un createur ou #tag..." style="margin-bottom:10px;" />
+        <div id="exploreTags" class="pills" style="margin-bottom:12px;"></div>
+        <div id="exploreList" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+      </section>
+
+      <!-- En direct -->
+      <section id="viewLive" class="view no-scrollbar hidden">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div>
+              <div style="font-size:13px;font-weight:800;">En direct · المباشر</div>
+              <div style="font-size:10px;color:var(--muted);">Zero serveur · تخزين محلي فقط</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="openGateBtn" class="btn">Media Gate</button>
+              <button type="button" id="openComposerBtn" class="btn btn-violet">Publier</button>
+            </div>
+          </div>
+          <div id="liveSpecs" class="pills"></div>
+        </div>
+        <div id="liveRooms"></div>
+      </section>
+
+      <!-- Boite / DM -->
+      <section id="viewActivity" class="view no-scrollbar hidden">
+        <div id="dmTabs" class="pills" style="margin-bottom:10px;"></div>
+        <div class="panel" style="display:flex;flex-direction:column;height:calc(100% - 54px);margin-bottom:0;">
+          <div id="dmHeader" style="font-size:12px;font-weight:800;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);">@Amine_Art</div>
+          <div id="dmLog" class="no-scrollbar" style="flex:1;overflow-y:auto;padding:10px 0;font-size:12px;"></div>
+          <form id="dmForm" style="display:flex;gap:8px;">
+            <input id="dmInput" class="field" placeholder="Message local / رسالة..." />
+            <button type="submit" class="btn btn-violet">Envoyer</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Profil -->
+      <section id="viewProfile" class="view no-scrollbar hidden">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-size:15px;font-weight:800;">Omar K. <span style="font-size:11px;color:var(--muted);">@Omar_K</span></div>
+              <div style="font-size:10px;color:var(--emerald);">Zero-Trust Local · AES-GCM / PBKDF2</div>
+            </div>
+            <button type="button" id="exportBtn" class="btn">Export JSON</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center;">
+            <div class="panel" style="margin:0;padding:8px;"><strong id="pCount">2</strong><div style="font-size:10px;color:var(--muted);">Pulses</div></div>
+            <div class="panel" style="margin:0;padding:8px;"><strong id="pScore" style="color:var(--gold-soft);">12</strong><div style="font-size:10px;color:var(--muted);">Score</div></div>
+            <div class="panel" style="margin:0;padding:8px;"><strong id="pCaps">3</strong><div style="font-size:10px;color:var(--violet-soft);">Capsules</div></div>
+          </div>
+        </div>
+        <div id="profileGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+      </section>
+
+      <!-- La Caverne Drawer (culturalLayer) -->
+      <div id="culturalLayer" class="drawer">
+        <header class="topbar">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:var(--gold-soft);">La Caverne · الكهف</div>
+            <div style="font-size:10px;color:var(--muted);">Silence · Miroirs · Le Caveau</div>
+          </div>
+          <button type="button" id="closeCaverneBtn" class="btn">↑ La Rue</button>
+        </header>
+        <div class="no-scrollbar" style="flex:1;overflow-y:auto;padding:14px;">
+          <div class="panel" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--gold-soft);">Minuteur de silence · الصمت</div>
+              <div id="silenceClock" style="font-size:13px;font-family:monospace;color:var(--violet-soft);">03:00</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="silenceStartBtn" class="btn">Demarrer</button>
+              <button type="button" id="silenceResetBtn" class="btn">↺</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="font-size:12px;font-weight:800;margin-bottom:8px;">Miroirs anonymes <span style="font-size:10px;color:var(--muted);">(sans liens ni chiffres)</span></div>
+            <form id="mirrorForm" style="display:flex;gap:8px;margin-bottom:10px;">
+              <input id="mirrorInput" class="field" placeholder="Reflexion courte..." />
+              <button type="submit" class="btn btn-violet">Miroir</button>
+            </form>
+            <div id="mirrorList"></div>
+          </div>
+
+          <div class="panel" style="border-color:rgba(230,184,92,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:var(--gold-soft);">Le Caveau · القبو الزمني</div>
+                <div style="font-size:10px;color:var(--muted);">Verrouillage strict par date · بدون فتح مبكر</div>
+              </div>
+              <button type="button" id="openSealBtn" class="btn">+ Sceller</button>
+            </div>
+            <div id="vaultList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONDE 23/24 Orbital Audio Modal -->
+      <div id="ondeModal" class="modal hidden">
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="width:8px;height:8px;border-radius:999px;background:var(--gold);display:inline-block;"></span>
+              <strong style="font-size:13px;">ONDE • 23/24</strong>
+              <span id="ondeSignalChip" class="chip">Signal: Off</span>
+            </div>
+            <button type="button" data-close="ondeModal" class="btn">✕</button>
+          </div>
+          <div id="ondeChips" class="pills" style="margin-bottom:12px;"></div>
+          <div style="display:flex;justify-content:center;margin:6px 0 10px;">
+            <canvas id="ondeCanvas" width="184" height="184" style="border-radius:999px;"></canvas>
+          </div>
+          <div style="text-align:center;margin-bottom:12px;">
+            <div style="font-size:13px;font-weight:800;">Flux continu</div>
+            <div id="ondeSub" style="font-size:11px;color:var(--gold-soft);">Lectures &amp; reflexion</div>
+            <div id="ondeState" style="font-size:11px;color:var(--emerald);margin-top:2px;">En attente</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <button type="button" id="ondeStartBtn" class="btn btn-gold">Demarrer Onde</button>
+            <button type="button" id="ondeSasBtn" class="btn btn-violet">Entrer Sas Audio</button>
+          </div>
+          <div class="panel" style="margin:0;padding:10px;display:flex;gap:6px;">
+            <input id="ondeRoom" class="field" value="onde-salon-1" />
+            <button type="button" id="ondeConnectBtn" class="btn">Connecter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seal Capsule Modal -->
+      <div id="sealModal" class="modal hidden">
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:13px;color:var(--gold-soft);">Sceller une Capsule · ختم كبسولة</strong>
+            <button type="button" data-close="sealModal" class="btn">✕</button>
+          </div>
+          <input id="sealHint" class="field" placeholder="Titre / Indice..." style="margin-bottom:8px;" />
+          <textarea id="sealMsg" class="area" rows="2" placeholder="Message chiffre localement (AES-GCM)..." style="margin-bottom:8px;"></textarea>
+          <div style="display:flex;gap:8px;">
+            <select id="sealYears" class="sel">
+              <option value="2">2 ans (Patina-Arc)</option>
+              <option value="10">10 ans (Bronze-Holo)</option>
+              <option value="50" selected>50 ans (Obsidian-Holo)</option>
+              <option value="0">Neo-Open (annee courante)</option>
+            </select>
+            <button type="button" id="confirmSealBtn" class="btn btn-gold">Sceller</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments Modal -->
+      <div id="commentsModal" class="modal hidden">
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:13px;">Commentaires · التعليقات</strong>
+            <button type="button" data-close="commentsModal" class="btn">✕</button>
+          </div>
+          <div id="commentsList" style="max-height:170px;overflow-y:auto;margin-bottom:10px;font-size:12px;"></div>
+          <form id="commentForm" style="display:flex;gap:8px;">
+            <input id="commentInput" class="field" placeholder="Ajouter un commentaire..." />
+            <button type="submit" class="btn btn-violet">Poster</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Composer Modal -->
+      <div id="composerModal" class="modal hidden">
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:13px;">Nouveau Pulse</strong>
+            <button type="button" data-close="composerModal" class="btn">✕</button>
+          </div>
+          <input id="compCat" class="field" placeholder="Categorie (ex: Rue · #Art)" style="margin-bottom:8px;" />
+          <textarea id="compCap" class="area" rows="2" placeholder="Legende..." style="margin-bottom:8px;"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="compMeta" style="font-size:10px;color:var(--violet-soft);"></span>
+            <button type="button" id="publishBtn" class="btn btn-violet">Publier</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Media Gate Modal -->
+      <div id="gateModal" class="modal hidden">
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:13px;color:var(--gold-soft);">Media Gate · <span id="gateSegCount">0</span> seg</strong>
+            <button type="button" data-close="gateModal" class="btn">✕</button>
+          </div>
+          <video id="gateVideo" autoplay playsinline muted style="width:100%;height:175px;object-fit:cover;border-radius:14px;background:#000;margin-bottom:10px;"></video>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <button type="button" id="gateFlipBtn" class="btn">Flip</button>
+            <button type="button" id="gateRecBtn" class="btn" style="background:#be123c;border-color:#fda4af;">● Rec</button>
+            <button type="button" id="gateJoinBtn" class="btn btn-gold">Joindre</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Room / Sas Audio Modal -->
+      <div id="pulse15LiveRoomModal" class="modal hidden">
+        <div class="modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong id="roomTitle" style="font-size:13px;">Sas Audio</strong>
+            <button type="button" id="p15LiveRoomClose" class="btn">✕</button>
+          </div>
+          <div id="roomLog" style="max-height:180px;overflow-y:auto;margin-bottom:10px;font-size:12px;"></div>
+          <form id="roomForm" style="display:flex;gap:8px;">
+            <input id="roomInput" class="field" placeholder="Message local..." />
+            <button type="submit" class="btn btn-violet">Envoyer</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="toast" class="toast hidden"></div>
+    </main>
+
+    <!-- Bottom Astrolabe Dock -->
+    <div id="astrolabe" class="astrolabe">
+      <div id="astrolabeOrbit" class="astrolabe-orbit"></div>
+      <button type="button" id="astrolabeCore" class="astrolabe-core" aria-label="Astrolabe">✦</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'pulse15_v15_zero_trust_v1';
+      const CURRENT_YEAR = new Date().getFullYear();
+
+      // XSS & media URL sanitizers
+      const escapeHtml = (s = '') => String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      const safeMediaUrl = (url = '') => {
+        const raw = String(url || '').trim();
+        if (!raw) return '';
+        if (raw.startsWith('blob:') || raw.startsWith('./') || raw.startsWith('/')) return raw;
+        if (/^data:(image|video)\/(png|jpeg|jpg|webp|gif|mp4|webm|ogg);base64,/i.test(raw)) return raw;
+        try {
+          const u = new URL(raw, location.origin);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+        } catch (_) { return ''; }
+      };
+
+      // Object URL lifecycle tracking
+      const trackedObjectUrls = new Set();
+      const trackObjectUrl = (u) => {
+        if (typeof u === 'string' && u.startsWith('blob:')) trackedObjectUrls.add(u);
+        return u;
+      };
+      const releaseObjectUrl = (u) => {
+        if (!u || !u.startsWith('blob:')) return;
+        try { URL.revokeObjectURL(u); } catch (_) {}
+        trackedObjectUrls.delete(u);
+      };
+
+      // Local WebCrypto AES-GCM + PBKDF2 helper
+      async function encryptLocalCapsule(plainText, seed = 'pulse15-zero-trust') {
+        if (!window.crypto?.subtle) return null;
+        try {
+          const enc = new TextEncoder();
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const baseKey = await crypto.subtle.importKey('raw', enc.encode(seed), 'PBKDF2', false, ['deriveKey']);
+          const key = await crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+            baseKey,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['encrypt']
+          );
+          const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plainText));
+          const toB64 = (arr) => btoa(String.fromCharCode(...new Uint8Array(arr)));
+          return { alg: 'AES-GCM-256', kdf: 'PBKDF2-SHA256', salt: toB64(salt), iv: toB64(iv), data: toB64(cipherBuf) };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      // MediaRecorder compatibility helpers
+      const pickSupportedRecorderMime = () => {
+        if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+        const candidates = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm',
+          'video/mp4'
+        ];
+        return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || '';
+      };
+
+      const createSafeRecorder = (stream) => {
+        const mimeType = pickSupportedRecorderMime();
+        try {
+          return {
+            recorder: mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream),
+            mimeType
+          };
+        } catch (_) {
+          return { recorder: new MediaRecorder(stream), mimeType: '' };
+        }
+      };
+
+      // Initial state with defensive fallback
+      const seedState = {
+        presenceCredit: 12,
+        likes: {},
+        saves: {},
+        follows: {},
+        comments: { s1: [{ user: '@Amine_Art', text: 'Calme et clarte.' }] },
+        slides: [
+          {
+            id: 's1',
+            author: '@Omar_K',
+            category: 'Rue · #Education',
+            caption: 'Architecture & silence sur la place... #Meknes',
+            audio: 'Son original · Omar K.',
+            bg: 'linear-gradient(160deg,#241538,#0e1017 55%,#07080b)',
+            likes: 1240,
+            saves: 184,
+            shares: 94,
+            mediaUrl: '',
+            mediaType: ''
+          },
+          {
+            id: 's2',
+            author: '@Amine_Art',
+            category: 'Art · #Atelier',
+            caption: 'Esquisse nocturne sous lampe #Sketch',
+            audio: 'Nocturne · Amine Art',
+            bg: 'linear-gradient(160deg,#122430,#0b1018 55%,#07080b)',
+            likes: 876,
+            saves: 215,
+            shares: 63,
+            mediaUrl: '',
+            mediaType: ''
+          }
+        ],
+        mirrors: [
+          { id: 'm1', author: 'Lantern #1', text: 'La patience sans bruit construit la duree.', heard: 7 }
+        ],
+        capsules: [
+          { id: 'c1', hint: 'Coffret moyen · Patina-Arc', message: 'Note decennale.', createdYear: CURRENT_YEAR, unlockYear: CURRENT_YEAR + 10, duration: 10 },
+          { id: 'c2', hint: 'Sceau long · Obsidian-Holo', message: 'Memoire cinquantenaire.', createdYear: CURRENT_YEAR, unlockYear: CURRENT_YEAR + 50, duration: 50 },
+          { id: 'c3', hint: 'Archive ouverte · Neo-Open', message: 'Capsule ouverte de la session.', createdYear: CURRENT_YEAR, unlockYear: CURRENT_YEAR, duration: 0 }
+        ],
+        threads: {
+          amine: { name: '@Amine_Art', messages: [{ from: '@Amine_Art', text: 'Salam Omar !' }] },
+          sofia: { name: '@Sofia_Talks', messages: [{ from: '@Sofia_Talks', text: 'A tout a l heure.' }] }
+        }
+      };
+
+      const toast = (msg) => {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+      };
+
+      let loaded = {};
+      try {
+        loaded = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (_) {
+        loaded = {};
+      }
+      const state = Object.assign({}, seedState, loaded);
+      if (!Array.isArray(state.slides) || !state.slides.length) state.slides = seedState.slides.slice();
+      if (!Array.isArray(state.capsules) || !state.capsules.length) state.capsules = seedState.capsules.slice();
+
+      const saveSafe = () => {
+        try {
+          const compact = Object.assign({}, state, {
+            slides: (state.slides || []).map((v) => {
+              const transient = typeof v.mediaUrl === 'string' && (
+                v.mediaUrl.startsWith('blob:') || v.mediaUrl.length > 700000
+              );
+              return transient ? Object.assign({}, v, { mediaUrl: '', mediaType: '' }) : v;
+            })
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+          return true;
+        } catch (_) {
+          toast('الذاكرة المحلية ممتلئة · QuotaExceededError');
+          return false;
+        }
+      };
+
+      // Runtime UI state
+      let currentTab = 'feed';
+      let activeSpec = 'all';
+      let activeThread = 'amine';
+      let activeCommentId = 's1';
+      let silenceSec = 180;
+      let silenceTimer = null;
+      let ondeLive = false;
+      let ondeAngle = 0;
+      let ondeCategory = 'Lectures';
+      let pendingMedia = null;
+      let gateStream = null;
+      let gateFacing = 'user';
+      let gateRecorder = null;
+      let gateMime = '';
+      let gateChunks = [];
+      let gateSegments = [];
+      let caverneHistoryPushed = false;
+      const roomLogs = {};
+      let activeRoom = 'Sas Audio';
+
+      const hasLinkOrNumber = (raw = '') =>
+        /(https?:\/\/|www\.|t\.me\/|wa\.me\/|\b[a-z0-9-]+\.(com|net|org|io|ma|fr)\b)/i.test(raw) ||
+        raw.replace(/[^\d]/g, '').length >= 7;
+
+      // Duration-adaptive hybrid ancient-meets-futuristic SVG shell
+      const capsuleSvg = (duration, unlocked) => {
+        const dur = Number(duration);
+        const tier = unlocked ? 'open' : (dur >= 30 ? 'long' : 'medium');
+        const accent = tier === 'open' ? '#34d399' : (tier === 'long' ? '#22d3ee' : '#e6b85c');
+        const dash = tier === 'long' ? '3 3' : '6 4';
+        return `<svg width="94" height="60" viewBox="0 0 120 80" fill="none" style="flex-shrink:0;">
+          <rect x="4" y="18" width="14" height="44" rx="6" fill="#17141f" stroke="#b48a4a" stroke-width="1.6"/>
+          <rect x="102" y="18" width="14" height="44" rx="6" fill="#17141f" stroke="#b48a4a" stroke-width="1.6"/>
+          <rect x="15" y="21" width="90" height="38" rx="15" fill="#1c162b" stroke="#f3d79c" stroke-width="1.3"/>
+          <ellipse cx="60" cy="40" rx="25" ry="16" stroke="${accent}" stroke-width="1.6" stroke-dasharray="${dash}"/>
+          ${tier === 'long' ? '<polygon points="60,14 76,40 60,66 44,40" stroke="#8b5cf6" stroke-width="1.3"/>' : ''}
+          <circle cx="60" cy="40" r="9" fill="#0b0912" stroke="${accent}" stroke-width="2"/>
+          <circle cx="60" cy="40" r="3.4" fill="${accent}"/>
+        </svg>`;
+      };
+
+      function renderFeed() {
+        const host = document.getElementById('viewFeed');
+        if (!host) return;
+        host.innerHTML = state.slides.map((v, idx) => {
+          const liked = !!state.likes[v.id];
+          const savedItem = !!state.saves[v.id];
+          const followed = !!state.follows[v.author];
+          const safeUrl = safeMediaUrl(v.mediaUrl);
+          const mediaHtml = safeUrl
+            ? (v.mediaType === 'video'
+                ? `<video src="${escapeHtml(safeUrl)}" controls playsinline loop style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>`
+                : `<img src="${escapeHtml(safeUrl)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />`)
+            : '';
+          return `<article class="slide" data-idx="${idx}" style="background:${escapeHtml(v.bg)};">
+            ${mediaHtml}
+            <div class="slide-copy">
+              <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+                <span class="chip">${escapeHtml(v.author)}</span>
+                <span class="chip" style="color:var(--violet-soft);border-color:rgba(139,92,246,0.45);">${escapeHtml(v.category)}</span>
+              </div>
+              <p style="margin:0 0 6px;font-size:14px;font-weight:700;">${escapeHtml(v.caption)}</p>
+              <p style="margin:0;font-size:11px;color:#d1d5db;">${escapeHtml(v.audio)}</p>
+            </div>
+            <div class="slide-controls">
+              <button type="button" class="btn" data-slide-nav="prev">↑ Precedent</button>
+              <button type="button" class="btn" data-slide-nav="next">↓ Suivant</button>
+            </div>
+            <div class="action-ring">
+              <button type="button" class="btn" style="padding:4px 8px;font-size:10px;" data-act="follow" data-author="${escapeHtml(v.author)}">${followed ? '✓ Suivi' : '+ Suivre'}</button>
+              <div class="ring-wrap">
+                <div class="ring-drawer">
+                  <button type="button" class="ring-btn ${liked ? 'active' : ''}" data-act="like" data-id="${escapeHtml(v.id)}">♥</button>
+                  <div class="ring-num">${v.likes + (liked ? 1 : 0)}</div>
+                  <button type="button" class="ring-btn" data-act="comment" data-id="${escapeHtml(v.id)}">💬</button>
+                  <div class="ring-num">${(state.comments[v.id] || []).length}</div>
+                  <button type="button" class="ring-btn ${savedItem ? 'active' : ''}" data-act="save" data-id="${escapeHtml(v.id)}">🔖</button>
+                  <div class="ring-num">${v.saves + (savedItem ? 1 : 0)}</div>
+                  <button type="button" class="ring-btn" data-act="share" data-id="${escapeHtml(v.id)}">↗</button>
+                  <div class="ring-num">${v.shares}</div>
+                </div>
+                <button type="button" class="seal-btn" data-act="seal" aria-label="Actions">⚷</button>
+              </div>
+            </div>
+          </article>`;
+        }).join('');
+      }
+
+      function renderVault() {
+        const el = document.getElementById('vaultList');
+        if (!el) return;
+        el.innerHTML = state.capsules.map((c) => {
+          const unlocked = CURRENT_YEAR >= Number(c.unlockYear);
+          const dur = Number(c.duration);
+          const tier = unlocked ? 'open' : (dur >= 30 ? 'long' : 'medium');
+          const badge = unlocked ? 'NEO-OPEN' : (tier === 'long' ? 'OBSIDIAN-HOLO' : 'PATINA-ARC');
+          return `<div class="capsule-item" data-tier="${tier}">
+            ${capsuleSvg(dur, unlocked)}
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;justify-content:space-between;gap:6px;font-size:10px;font-weight:700;">
+                <span style="color:${unlocked ? 'var(--emerald)' : 'var(--gold-soft)'};">${Number(c.createdYear)} → ${Number(c.unlockYear)}</span>
+                <span style="color:var(--cyan);font-family:monospace;">${badge}</span>
+              </div>
+              <div style="font-size:12px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.hint)}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">${unlocked ? escapeHtml(c.message || '') : 'Verrouille localement · بدون فتح مبكر'}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function renderMirrors() {
+        const el = document.getElementById('mirrorList');
+        if (!el) return;
+        el.innerHTML = state.mirrors.map((m) => `<div class="panel" style="margin-bottom:8px;padding:10px;background:rgba(0,0,0,0.4);">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--gold-soft);"><span>${escapeHtml(m.author)}</span><span>${m.heard} ecoutes</span></div>
+          <div style="font-size:12px;margin-top:4px;">${escapeHtml(m.text)}</div>
+        </div>`).join('');
+      }
+
+      function renderExplore() {
+        const q = (document.getElementById('exploreSearch')?.value || '').toLowerCase();
+        const tags = document.getElementById('exploreTags');
+        if (tags) {
+          tags.innerHTML = ['#Meknes', '#Art', '#Sketch', '#Education'].map((t) =>
+            `<button type="button" class="pill" data-tag="${t}">${t}</button>`
+          ).join('');
+          tags.querySelectorAll('[data-tag]').forEach((b) => {
+            b.onclick = () => {
+              const i = document.getElementById('exploreSearch');
+              if (i) i.value = b.dataset.tag;
+              renderExplore();
+            };
+          });
+        }
+        const list = document.getElementById('exploreList');
+        if (list) {
+          list.innerHTML = state.slides
+            .filter((v) => !q || v.caption.toLowerCase().includes(q) || v.author.toLowerCase().includes(q))
+            .map((v) => `<div class="panel" style="margin:0;background:${escapeHtml(v.bg)};min-height:108px;display:flex;flex-direction:column;justify-content:space-between;">
+              <span class="chip">${escapeHtml(v.author)}</span>
+              <span style="font-size:11px;font-weight:700;">${escapeHtml(v.caption)}</span>
+            </div>`).join('');
+        }
+      }
+
+      function renderLive() {
+        const specs = [
+          { id: 'all', label: 'Tout' },
+          { id: 'lecture', label: 'Lecture' },
+          { id: 'education', label: 'Education' },
+          { id: 'musique', label: 'Musique' }
+        ];
+        const sEl = document.getElementById('liveSpecs');
+        if (sEl) {
+          sEl.innerHTML = specs.map((s) => `<button type="button" class="pill ${activeSpec === s.id ? 'active' : ''}" data-spec="${s.id}">${s.label}</button>`).join('');
+          sEl.querySelectorAll('[data-spec]').forEach((b) => { b.onclick = () => { activeSpec = b.dataset.spec; renderLive(); }; });
+        }
+        const rooms = [
+          { title: 'Lecture nocturne · Stoicisme', host: '@Nadia_Philo', spec: 'lecture' },
+          { title: 'Atelier economie sobre', host: '@Omar_K', spec: 'education' },
+          { title: 'Onde analogique · Synth', host: '@Amine_Art', spec: 'musique' }
+        ].filter((r) => activeSpec === 'all' || r.spec === activeSpec);
+        const rEl = document.getElementById('liveRooms');
+        if (rEl) {
+          rEl.innerHTML = rooms.map((r) => `<div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <span class="chip">EN DIRECT</span>
+              <div style="font-size:12px;font-weight:800;margin-top:6px;">${escapeHtml(r.title)}</div>
+              <div style="font-size:10px;color:var(--muted);">${escapeHtml(r.host)}</div>
+            </div>
+            <button type="button" class="btn" data-room="${escapeHtml(r.title)}">Entrer</button>
+          </div>`).join('');
+          rEl.querySelectorAll('[data-room]').forEach((b) => { b.onclick = () => openRoom(b.dataset.room); });
+        }
+      }
+
+      function renderDm() {
+        const tabs = document.getElementById('dmTabs');
+        if (tabs) {
+          tabs.innerHTML = Object.keys(state.threads).map((k) =>
+            `<button type="button" class="pill ${k === activeThread ? 'active' : ''}" data-t="${k}">${escapeHtml(state.threads[k].name)}</button>`
+          ).join('');
+          tabs.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { activeThread = b.dataset.t; renderDm(); }; });
+        }
+        const th = state.threads[activeThread];
+        const hdr = document.getElementById('dmHeader');
+        const log = document.getElementById('dmLog');
+        if (hdr && th) hdr.textContent = th.name;
+        if (log && th) log.innerHTML = th.messages.map((m) => `<div style="margin-bottom:6px;"><strong style="color:var(--violet-soft);">${escapeHtml(m.from)}:</strong> ${escapeHtml(m.text)}</div>`).join('');
+      }
+
+      function renderProfile() {
+        const p = document.getElementById('pCount');
+        const s = document.getElementById('pScore');
+        const c = document.getElementById('pCaps');
+        if (p) p.textContent = String(state.slides.length);
+        if (s) s.textContent = String(state.presenceCredit || 0);
+        if (c) c.textContent = String(state.capsules.length);
+        const grid = document.getElementById('profileGrid');
+        if (grid) {
+          grid.innerHTML = state.slides.map((v) => `<div class="panel" style="margin:0;background:${escapeHtml(v.bg)};min-height:92px;">
+            <div style="font-size:10px;color:var(--violet-soft);font-weight:700;">${escapeHtml(v.category)}</div>
+            <div style="font-size:11px;margin-top:4px;">${escapeHtml(v.caption)}</div>
+          </div>`).join('');
+        }
+      }
+
+      function renderOrbit() {
+        const orbit = document.getElementById('astrolabeOrbit');
+        if (!orbit) return;
+        const nodes = [
+          { tab: 'feed', icon: '✦', label: 'Accueil' },
+          { tab: 'explore', icon: '◈', label: 'Decouvrir' },
+          { tab: 'live', icon: '◉', label: 'En direct' },
+          { tab: 'activity', icon: '✉', label: 'Boite/DM' },
+          { tab: 'profile', icon: '❖', label: 'Profil' }
+        ];
+        orbit.innerHTML = nodes.map((n) =>
+          `<button type="button" class="orbit-node ${currentTab === n.tab ? 'active' : ''}" data-tab="${n.tab}"><span>${n.icon}</span><span>${n.label}</span></button>`
+        ).join('');
+        orbit.querySelectorAll('.orbit-node').forEach((b) => {
+          b.onclick = () => { switchTab(b.dataset.tab); document.getElementById('astrolabe')?.classList.remove('open'); };
+        });
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        const map = { feed: 'viewFeed', explore: 'viewExplore', live: 'viewLive', activity: 'viewActivity', profile: 'viewProfile' };
+        Object.entries(map).forEach(([k, id]) => document.getElementById(id)?.classList.toggle('hidden', k !== tab));
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.nav === tab));
+        const pod = document.getElementById('ondePod');
+        const restore = document.getElementById('restoreOndeBtn');
+        if (tab !== 'feed') {
+          pod?.classList.add('hidden');
+          restore?.classList.add('hidden');
+        } else if (restore && !restore.classList.contains('hidden')) {
+          pod?.classList.add('hidden');
+        } else {
+          pod?.classList.remove('hidden');
+        }
+        renderOrbit();
+        if (tab === 'explore') renderExplore();
+        if (tab === 'live') renderLive();
+        if (tab === 'activity') renderDm();
+        if (tab === 'profile') renderProfile();
+      }
+
+      function openRoom(title) {
+        activeRoom = String(title || 'Sas Audio');
+        const hdr = document.getElementById('roomTitle');
+        if (hdr) hdr.textContent = activeRoom;
+        roomLogs[activeRoom] = roomLogs[activeRoom] || [{ from: 'Systeme', text: `Salon local : ${activeRoom}` }];
+        const log = document.getElementById('roomLog');
+        if (log) log.innerHTML = roomLogs[activeRoom].map((m) => `<div style="margin-bottom:6px;"><strong style="color:var(--violet-soft);">${escapeHtml(m.from)}:</strong> ${escapeHtml(m.text)}</div>`).join('');
+        document.getElementById('pulse15LiveRoomModal')?.classList.remove('hidden');
+      }
+
+      const stopGateCamera = () => {
+        try { if (gateRecorder && gateRecorder.state === 'recording') gateRecorder.stop(); } catch (_) {}
+        gateStream?.getTracks().forEach((t) => t.stop());
+        gateStream = null;
+      };
+
+      // ONDE 23/24 Canvas orbital sphere
+      const ondeCanvas = document.getElementById('ondeCanvas');
+      const ondeCtx = ondeCanvas?.getContext('2d');
+      const renderOndeCanvas = () => {
+        if (!ondeCtx || !ondeCanvas) return;
+        const w = ondeCanvas.width, h = ondeCanvas.height, cx = w / 2, cy = h / 2;
+        ondeCtx.clearRect(0, 0, w, h);
+        const grad = ondeCtx.createRadialGradient(cx, cy, 8, cx, cy, 88);
+        grad.addColorStop(0, 'rgba(139, 92, 246, 0.36)');
+        grad.addColorStop(0.68, 'rgba(20, 15, 38, 0.94)');
+        grad.addColorStop(1, 'rgba(7, 8, 11, 0.99)');
+        ondeCtx.fillStyle = grad;
+        ondeCtx.beginPath(); ondeCtx.arc(cx, cy, 86, 0, Math.PI * 2); ondeCtx.fill();
+
+        for (let i = 0; i < 4; i++) {
+          ondeCtx.save();
+          ondeCtx.translate(cx, cy);
+          ondeCtx.rotate(ondeAngle + i * 0.78);
+          ondeCtx.strokeStyle = i % 2 === 0 ? 'rgba(230, 184, 92, 0.85)' : 'rgba(139, 92, 246, 0.85)';
+          ondeCtx.lineWidth = 1.6;
+          ondeCtx.beginPath();
+          ondeCtx.ellipse(0, 0, 68, 25 + i * 6, 0, 0, Math.PI * 2);
+          ondeCtx.stroke();
+          ondeCtx.restore();
+        }
+        ondeAngle += ondeLive ? 0.035 : 0.008;
+        requestAnimationFrame(renderOndeCanvas);
+      };
+
+      // Navigation & balanced popstate closing order
+      document.getElementById('astrolabeCore')?.addEventListener('click', () => document.getElementById('astrolabe')?.classList.toggle('open'));
+      document.querySelectorAll('.nav-tab').forEach((b) => { b.onclick = () => switchTab(b.dataset.nav); });
+
+      const culturalLayer = document.getElementById('culturalLayer');
+      document.getElementById('openCaverneBtn')?.addEventListener('click', () => {
+        culturalLayer?.classList.add('open');
+        if (!caverneHistoryPushed) {
+          try { history.pushState({ caverne: true }, ''); caverneHistoryPushed = true; } catch (_) {}
+        }
+        renderVault();
+        renderMirrors();
+      });
+      document.getElementById('closeCaverneBtn')?.addEventListener('click', () => {
+        culturalLayer?.classList.remove('open');
+        caverneHistoryPushed = false;
+      });
+      document.getElementById('p15LiveRoomClose')?.addEventListener('click', () => {
+        document.getElementById('pulse15LiveRoomModal')?.classList.add('hidden');
+      });
+
+      window.addEventListener('popstate', () => {
+        const liveModal = document.getElementById('pulse15LiveRoomModal');
+        if (liveModal && !liveModal.classList.contains('hidden')) {
+          liveModal.classList.add('hidden');
+          return;
+        }
+        const openModal = [...document.querySelectorAll('.modal')].find((m) => !m.classList.contains('hidden'));
+        if (openModal) {
+          stopGateCamera();
+          openModal.classList.add('hidden');
+          return;
+        }
+        if (culturalLayer?.classList.contains('open')) {
+          culturalLayer.classList.remove('open');
+          caverneHistoryPushed = false;
+        }
+      });
+
+      document.querySelectorAll('[data-close]').forEach((b) => {
+        b.onclick = () => { stopGateCamera(); document.getElementById(b.dataset.close)?.classList.add('hidden'); };
+      });
+
+      // ONDE pod controls
+      document.getElementById('hideOndeBtn')?.addEventListener('click', () => {
+        document.getElementById('ondePod')?.classList.add('hidden');
+        document.getElementById('restoreOndeBtn')?.classList.remove('hidden');
+      });
+      document.getElementById('restoreOndeBtn')?.addEventListener('click', () => {
+        document.getElementById('restoreOndeBtn')?.classList.add('hidden');
+        if (currentTab === 'feed') document.getElementById('ondePod')?.classList.remove('hidden');
+      });
+
+      const paintOndeChips = () => {
+        const cats = ['Lectures', 'Economie', 'Cinema & Anime', 'Libre'];
+        const cEl = document.getElementById('ondeChips');
+        if (!cEl) return;
+        cEl.innerHTML = cats.map((c) => `<button type="button" class="pill ${c === ondeCategory ? 'active' : ''}" data-c="${c}">${c}</button>`).join('');
+        cEl.querySelectorAll('[data-c]').forEach((b) => {
+          b.onclick = () => {
+            ondeCategory = b.dataset.c;
+            const sub = document.getElementById('ondeSub');
+            if (sub) sub.textContent = `${ondeCategory} & reflexion`;
+            paintOndeChips();
+          };
+        });
+      };
+
+      document.getElementById('openOndeBtn')?.addEventListener('click', () => {
+        paintOndeChips();
+        document.getElementById('ondeModal')?.classList.remove('hidden');
+      });
+      document.getElementById('ondeStartBtn')?.addEventListener('click', () => {
+        ondeLive = !ondeLive;
+        const chip = document.getElementById('ondeSignalChip');
+        const st = document.getElementById('ondeState');
+        const ic = document.getElementById('ondePodIcon');
+        if (chip) chip.textContent = ondeLive ? 'Signal: Live' : 'Signal: Off';
+        if (st) st.textContent = ondeLive ? 'Onde active' : 'En attente';
+        if (ic) ic.textContent = ondeLive ? '❚❚' : '▶';
+        toast(ondeLive ? `ONDE actif · ${ondeCategory}` : 'Onde en pause');
+      });
+      document.getElementById('ondeSasBtn')?.addEventListener('click', () => {
+        document.getElementById('ondeModal')?.classList.add('hidden');
+        const code = (document.getElementById('ondeRoom')?.value || 'onde-salon-1').trim();
+        openRoom(`Sas Audio · ${code}`);
+      });
+      document.getElementById('ondeConnectBtn')?.addEventListener('click', () => {
+        const code = (document.getElementById('ondeRoom')?.value || 'onde-salon-1').trim() || 'onde-salon-1';
+        toast(`Connecte a ${code}`);
+      });
+
+      // Feed actions
+      document.getElementById('viewFeed')?.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-slide-nav]');
+        if (navBtn) {
+          const slide = navBtn.closest('.slide');
+          const host = document.getElementById('viewFeed');
+          if (slide && host) {
+            const idx = Number(slide.dataset.idx || 0);
+            const nextIdx = navBtn.dataset.slideNav === 'next' ? Math.min(state.slides.length - 1, idx + 1) : Math.max(0, idx - 1);
+            host.scrollTo({ top: nextIdx * host.clientHeight, behavior: 'smooth' });
+          }
+          return;
+        }
+        const seal = e.target.closest('[data-act="seal"]');
+        if (seal) {
+          const wrap = seal.closest('.ring-wrap');
+          const open = wrap?.classList.contains('open');
+          document.querySelectorAll('.ring-wrap.open').forEach((w) => w.classList.remove('open'));
+          if (wrap && !open) wrap.classList.add('open');
+          return;
+        }
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act, id = btn.dataset.id;
+        if (act === 'follow') state.follows[btn.dataset.author] = !state.follows[btn.dataset.author];
+        if (act === 'like') state.likes[id] = !state.likes[id];
+        if (act === 'save') state.saves[id] = !state.saves[id];
+        if (act === 'share') { const v = state.slides.find((x) => x.id === id); if (v) v.shares++; toast('Lien local copie'); }
+        if (act === 'comment') {
+          activeCommentId = id;
+          const list = document.getElementById('commentsList');
+          if (list) list.innerHTML = (state.comments[id] || []).map((c) => `<div style="margin-bottom:6px;"><strong style="color:var(--violet-soft);">${escapeHtml(c.user)}:</strong> ${escapeHtml(c.text)}</div>`).join('');
+          document.getElementById('commentsModal')?.classList.remove('hidden');
+          return;
+        }
+        saveSafe();
+        renderFeed();
+      });
+
+      document.getElementById('commentForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('commentInput');
+        const tx = (inp?.value || '').trim();
+        if (!tx) return;
+        (state.comments[activeCommentId] = state.comments[activeCommentId] || []).push({ user: '@Omar_K', text: tx });
+        inp.value = '';
+        document.getElementById('commentsModal')?.classList.add('hidden');
+        saveSafe();
+        renderFeed();
+      });
+
+      // Silence timer
+      const paintSilence = () => {
+        const el = document.getElementById('silenceClock');
+        if (el) el.textContent = `${String(Math.floor(silenceSec / 60)).padStart(2, '0')}:${String(silenceSec % 60).padStart(2, '0')}`;
+      };
+      document.getElementById('silenceStartBtn')?.addEventListener('click', () => {
+        if (silenceTimer) return;
+        silenceTimer = setInterval(() => {
+          silenceSec = Math.max(0, silenceSec - 1);
+          paintSilence();
+          if (silenceSec === 0) {
+            clearInterval(silenceTimer);
+            silenceTimer = null;
+            silenceSec = 180;
+            state.presenceCredit += 2;
+            saveSafe();
+            renderProfile();
+          }
+        }, 1000);
+        toast('Silence demarre');
+      });
+      document.getElementById('silenceResetBtn')?.addEventListener('click', () => {
+        clearInterval(silenceTimer);
+        silenceTimer = null;
+        silenceSec = 180;
+        paintSilence();
+      });
+
+      // Mirrors
+      document.getElementById('mirrorForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('mirrorInput');
+        const tx = (inp?.value || '').trim();
+        if (!tx) return;
+        if (hasLinkOrNumber(tx)) return toast('Liens et chiffres interdits');
+        state.mirrors.unshift({ id: 'm' + Date.now(), author: `Lantern #${state.mirrors.length + 1}`, text: tx.slice(0, 180), heard: 0 });
+        inp.value = '';
+        saveSafe();
+        renderMirrors();
+        toast('Miroir ajoute');
+      });
+
+      // Capsules
+      document.getElementById('openSealBtn')?.addEventListener('click', () => document.getElementById('sealModal')?.classList.remove('hidden'));
+      document.getElementById('confirmSealBtn')?.addEventListener('click', async () => {
+        const dur = Number(document.getElementById('sealYears')?.value || 50);
+        const hint = (document.getElementById('sealHint')?.value || '').trim() || 'Capsule scellee';
+        const msg = (document.getElementById('sealMsg')?.value || '').trim() || 'Relique locale.';
+        const cipher = await encryptLocalCapsule(msg, `Omar_K:${CURRENT_YEAR + dur}`);
+        state.capsules.unshift({
+          id: 'c' + Date.now(),
+          hint,
+          message: msg,
+          cipher,
+          createdYear: CURRENT_YEAR,
+          unlockYear: CURRENT_YEAR + dur,
+          duration: dur
+        });
+        const m = document.getElementById('sealMsg');
+        if (m) m.value = '';
+        document.getElementById('sealModal')?.classList.add('hidden');
+        saveSafe();
+        renderVault();
+        renderProfile();
+        toast('Capsule scellee');
+      });
+
+      // Composer & Media Gate
+      document.getElementById('openComposerBtn')?.addEventListener('click', () => document.getElementById('composerModal')?.classList.remove('hidden'));
+      document.getElementById('publishBtn')?.addEventListener('click', () => {
+        const cap = (document.getElementById('compCap')?.value || '').trim();
+        if (!cap && !pendingMedia) return;
+        const cat = (document.getElementById('compCat')?.value || '').trim() || 'Rue';
+        state.slides.unshift({
+          id: 's' + Date.now(),
+          author: '@Omar_K',
+          category: cat,
+          caption: cap || 'Pulse',
+          audio: 'Son original',
+          bg: 'linear-gradient(160deg,#29133a,#0e1017 55%,#07080b)',
+          likes: 0,
+          saves: 0,
+          shares: 0,
+          mediaUrl: pendingMedia?.url || '',
+          mediaType: pendingMedia?.type || ''
+        });
+        const i = document.getElementById('compCap');
+        if (i) i.value = '';
+        pendingMedia = null;
+        document.getElementById('composerModal')?.classList.add('hidden');
+        saveSafe();
+        renderFeed();
+        switchTab('feed');
+        toast('Pulse publie');
+      });
+
+      const startGate = async () => {
+        stopGateCamera();
+        try {
+          gateStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: gateFacing }, audio: true });
+          const v = document.getElementById('gateVideo');
+          if (v) v.srcObject = gateStream;
+        } catch (_) {
+          toast('Camera indisponible');
+        }
+      };
+
+      document.getElementById('openGateBtn')?.addEventListener('click', () => {
+        document.getElementById('gateModal')?.classList.remove('hidden');
+        startGate();
+      });
+      document.getElementById('gateFlipBtn')?.addEventListener('click', () => {
+        gateFacing = gateFacing === 'user' ? 'environment' : 'user';
+        startGate();
+      });
+      document.getElementById('gateRecBtn')?.addEventListener('click', () => {
+        if (!gateStream) return toast('Camera inactive');
+        const btn = document.getElementById('gateRecBtn');
+        if (gateRecorder && gateRecorder.state === 'recording') {
+          gateRecorder.stop();
+          if (btn) btn.textContent = '● Rec';
+          return;
+        }
+        gateChunks = [];
+        const created = createSafeRecorder(gateStream);
+        gateRecorder = created.recorder;
+        gateMime = created.mimeType;
+        gateRecorder.ondataavailable = (e) => { if (e.data && e.data.size) gateChunks.push(e.data); };
+        gateRecorder.onstop = () => {
+          if (!gateChunks.length) return;
+          const mime = gateRecorder.mimeType || gateMime || 'video/mp4';
+          const url = trackObjectUrl(URL.createObjectURL(new Blob(gateChunks, { type: mime })));
+          gateSegments.push({ url, type: 'video' });
+          const c = document.getElementById('gateSegCount');
+          if (c) c.textContent = String(gateSegments.length);
+        };
+        gateRecorder.start();
+        if (btn) btn.textContent = '■ Stop';
+      });
+      document.getElementById('gateJoinBtn')?.addEventListener('click', () => {
+        if (!gateSegments.length) return toast('Enregistrez un segment');
+        const prev = pendingMedia?.url;
+        const last = gateSegments[gateSegments.length - 1];
+        pendingMedia = { type: 'video', url: last.url };
+        if (prev && prev !== last.url) releaseObjectUrl(prev);
+        gateSegments.forEach((s) => { if (s.url !== last.url) releaseObjectUrl(s.url); });
+        gateSegments = [last];
+        const m = document.getElementById('compMeta');
+        if (m) m.textContent = '🎬 1 segment pret';
+        stopGateCamera();
+        document.getElementById('gateModal')?.classList.add('hidden');
+        document.getElementById('composerModal')?.classList.remove('hidden');
+      });
+
+      // DM & Live Room
+      document.getElementById('dmForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('dmInput');
+        const tx = (inp?.value || '').trim();
+        if (!tx) return;
+        state.threads[activeThread].messages.push({ from: '@Omar_K', text: tx });
+        inp.value = '';
+        saveSafe();
+        renderDm();
+      });
+      document.getElementById('roomForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('roomInput');
+        const tx = (inp?.value || '').trim();
+        if (!tx) return;
+        roomLogs[activeRoom] = roomLogs[activeRoom] || [];
+        roomLogs[activeRoom].push({ from: '@Omar_K', text: tx });
+        inp.value = '';
+        openRoom(activeRoom);
+      });
+
+      // Export JSON
+      document.getElementById('exportBtn')?.addEventListener('click', () => {
+        try {
+          const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'pulse15-v15-local.json';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1200);
+          toast('Export JSON OK');
+        } catch (_) {
+          toast('Export impossible');
+        }
+      });
+
+      // Initial render
+      renderOrbit();
+      renderFeed();
+      renderVault();
+      renderMirrors();
+      renderExplore();
+      renderLive();
+      renderDm();
+      renderProfile();
+      paintSilence();
+      renderOndeCanvas();
+    })();
+  </script>
+</body>
+</html>
+```
