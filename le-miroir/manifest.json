@@ -1,0 +1,10 @@
+{
+  "name": "LE MIROIR · المرآة",
+  "short_name": "LE MIROIR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060608",
+  "theme_color": "#060608",
+  "orientation": "portrait"
+}
